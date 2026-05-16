@@ -12,6 +12,7 @@ type Props = {
   onLoadMore: () => void
 }
 
+/** Virtualized log table with infinite scroll and end-of-log status. */
 export function LogEntriesVirtualizedBody({
   columns,
   entries,

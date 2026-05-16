@@ -23,12 +23,14 @@ type Props<T> = {
   loadMoreRootMargin: string
 }
 
+/** CSS class for fixed-height vs fill-parent scrollport. */
 function scrollClassName(fillHeight: boolean): string {
   return fillHeight
     ? `${styles.scroll} ${styles.scrollFill}`
     : styles.scroll
 }
 
+/** Virtualized rows inside a scroll container plus load-more sentinel. */
 export function VirtualizedTableBody<T>({
   columns,
   rows,

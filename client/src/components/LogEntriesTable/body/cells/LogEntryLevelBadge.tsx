@@ -11,6 +11,7 @@ const LEVEL_CLASS: Record<string, string> = {
   debug: styles.levelDebug,
 }
 
+/** Colored badge for log level (INFO, ERROR, etc.). */
 export function LogEntryLevelBadge({ level }: Props) {
   const levelClass = LEVEL_CLASS[level.toLowerCase()] ?? styles.levelDebug
 

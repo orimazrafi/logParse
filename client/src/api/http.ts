@@ -2,6 +2,7 @@
 export class ApiError extends Error {
   status: number
 
+  /** @param message Server error text or fallback */
   constructor(message: string, status: number) {
     super(message)
     this.name = 'ApiError'
@@ -9,10 +10,12 @@ export class ApiError extends Error {
   }
 }
 
+/** Parses response body as JSON (caller supplies expected type). */
 export async function parseJson<T>(res: Response): Promise<T> {
   return res.json() as Promise<T>
 }
 
+/** Throws ApiError when HTTP status is not ok; otherwise returns parsed data. */
 export async function ensureOk<T extends { error?: string }>(
   res: Response,
   data: T,

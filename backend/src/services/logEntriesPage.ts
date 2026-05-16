@@ -22,6 +22,7 @@ export type UploadAccessError = {
   error: string
 }
 
+/** Normalizes `limit`, `offset`, and optional `q` from Express query into EntriesQuery. */
 export function parseEntriesQuery(
   query: Record<string, unknown>,
 ): EntriesQuery {
@@ -36,7 +37,10 @@ export function parseEntriesQuery(
   return search ? { limit, offset, search } : { limit, offset }
 }
 
-/** null = allowed; otherwise status + message for the route to send. */
+/**
+ * Checks whether the client may read entries for this upload.
+ * Returns null if allowed; otherwise HTTP status + error message (404 or 409).
+ */
 export function uploadAccessError(
   upload: UploadRecord | null,
 ): UploadAccessError | null {
@@ -54,6 +58,7 @@ export function uploadAccessError(
   return null
 }
 
+/** Loads a page of log entries + total count and shapes the GET JSON response. */
 export async function buildLogEntriesPage(
   uploadId: string,
   upload: UploadRecord,

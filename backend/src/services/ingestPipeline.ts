@@ -9,6 +9,7 @@ import { INGEST_BATCH_SIZE } from '../config.js'
 import { insertLogBatch } from '../repositories/logEntries.js'
 import { parseLogLine, type ParsedLogLine } from './parseLogLine.js'
 
+/** Opens a chunked readline stream over a log file (does not load whole file). */
 function openLineStream(filePath: string) {
   // Read in chunks — never load the whole file into memory.
   const input = createReadStream(filePath, {
@@ -28,6 +29,7 @@ async function flushBatch(
   return batch.length
 }
 
+/** Streams file lines, parses, and batch-inserts until EOF; returns total line count. */
 export async function ingestFile(
   client: PoolClient,
   uploadId: string,

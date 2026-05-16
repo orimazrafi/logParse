@@ -8,6 +8,10 @@ import { useSearchParams } from 'react-router-dom'
 const SEARCH_PARAM = 'q'
 const DEBOUNCE_MS = 400
 
+/**
+ * Keeps search input in sync with ?q= in the URL.
+ * Debounces writes so the address bar updates after typing pauses.
+ */
 export function useDebouncedSearchParam() {
   const [searchParams, setSearchParams] = useSearchParams()
   const searchFromUrl = searchParams.get(SEARCH_PARAM) ?? ''
@@ -44,10 +48,12 @@ export function useDebouncedSearchParam() {
   }
 }
 
+/** Reads/writes ?fullscreen=1 for table fill-height mode. */
 export function useFullscreenParam() {
   const [searchParams, setSearchParams] = useSearchParams()
   const fullscreen = searchParams.get('fullscreen') === '1'
 
+  /** Updates or removes the fullscreen query param. */
   function setFullscreen(next: boolean) {
     setSearchParams(
       (prev) => {

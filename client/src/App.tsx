@@ -4,6 +4,7 @@ import { AppLayout } from './layouts/AppLayout.tsx'
 import { HomePage } from './pages/HomePage.tsx'
 import { ViewPage } from './pages/ViewPage.tsx'
 
+/** Root router: / upload, /uploads/:uploadId viewer. */
 function App() {
   return (
     <BrowserRouter>

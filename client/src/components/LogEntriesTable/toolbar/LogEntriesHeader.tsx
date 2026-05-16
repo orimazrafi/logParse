@@ -7,6 +7,7 @@ type Props = {
   searchQuery: string
 }
 
+/** Title and counts (total / loaded / search). */
 export function LogEntriesHeader({
   originalName,
   total,

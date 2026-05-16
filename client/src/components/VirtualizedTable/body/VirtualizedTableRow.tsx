@@ -11,6 +11,7 @@ type Props<T> = {
   measureRef: (element: Element | null) => void
 }
 
+/** One absolutely positioned virtual row with grid cells. */
 export function VirtualizedTableRow<T>({
   row,
   columns,

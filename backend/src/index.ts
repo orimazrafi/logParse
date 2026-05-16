@@ -12,6 +12,7 @@ const PORT = Number(process.env.PORT) || 3001
 app.use(cors())
 app.use(express.json())
 
+/** Returns ok when Postgres responds to SELECT 1. */
 app.get('/api/health', async (_req, res, next) => {
   try {
     await checkDbConnection()
@@ -25,6 +26,7 @@ app.use('/api/uploads', uploadsRouter)
 
 app.use(errorHandler)
 
+/** Ensures schema, checks DB, then listens for HTTP requests. */
 async function start() {
   // Apply schema.sql before accepting traffic (idempotent CREATE/ALTER).
   await ensureSchema()

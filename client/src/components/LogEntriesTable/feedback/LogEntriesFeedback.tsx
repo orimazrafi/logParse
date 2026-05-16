@@ -10,6 +10,7 @@ type Props = {
   searchQuery: string
 }
 
+/** Loading, error, and empty states above the log table. */
 export function LogEntriesFeedback({
   isLoading,
   isFetching,

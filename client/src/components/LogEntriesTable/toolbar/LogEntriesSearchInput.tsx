@@ -6,6 +6,7 @@ type Props = {
   onClear: () => void
 }
 
+/** Controlled search field with clear button. */
 export function LogEntriesSearchInput({ value, onChange, onClear }: Props) {
   return (
     <label className={styles.search}>

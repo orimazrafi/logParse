@@ -7,6 +7,7 @@ type Props<T> = {
   gridStyle: CSSProperties
 }
 
+/** Sticky column headers matching the body grid template. */
 export function VirtualizedTableHeader<T>({ columns, gridStyle }: Props<T>) {
   return (
     <div className={styles.header} role="row" style={gridStyle}>

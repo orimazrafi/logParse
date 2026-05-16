@@ -11,6 +11,7 @@ type LogEntryRow = QueryResultRow & {
   message: string
 }
 
+/** Maps a DB row to the JSON DTO (ISO time string). */
 function mapRow(row: LogEntryRow): LogEntryDto {
   return {
     id: row.id,
@@ -46,13 +47,17 @@ export async function insertLogBatch(
 
 const MAX_SEARCH_LENGTH = 200
 
+/** Trims and caps search length; returns undefined when empty. */
 function normalizeSearch(search: string | undefined): string | undefined {
   const trimmed = search?.trim()
   if (!trimmed) return undefined
   return trimmed.slice(0, MAX_SEARCH_LENGTH)
 }
 
-/** Appends `AND message ILIKE $n` when ?q= is present; caps search length. */
+/**
+ * Appends `AND message ILIKE $n` when ?q= is present.
+ * Mutates params with the ILIKE pattern; returns SQL fragment or empty string.
+ */
 function messageFilterClause(
   search: string | undefined,
   params: unknown[],
@@ -63,6 +68,7 @@ function messageFilterClause(
   return ` AND message ILIKE $${params.length}`
 }
 
+/** Total log lines for an upload, optionally filtered by message substring. */
 export async function countByUploadId(
   uploadId: string,
   search?: string,
@@ -78,6 +84,7 @@ export async function countByUploadId(
   return Number(result.rows[0]?.count ?? 0)
 }
 
+/** Paginated log lines for an upload, ordered by time then id. */
 export async function findByUploadId(
   uploadId: string,
   limit: number,

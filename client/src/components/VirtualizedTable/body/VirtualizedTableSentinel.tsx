@@ -7,6 +7,7 @@ type Props = {
   totalHeight: number
 }
 
+/** Zero-size element at list end; intersection triggers load more. */
 export function VirtualizedTableSentinel({ sentinelRef, totalHeight }: Props) {
   return (
     <div

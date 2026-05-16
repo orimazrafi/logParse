@@ -34,6 +34,7 @@ type UploadRow = {
   line_count: number | null
 }
 
+/** Maps a snake_case DB row to the API-facing UploadRecord shape. */
 function mapUploadRecord(row: UploadRow): UploadRecord {
   return {
     id: row.id,
@@ -43,6 +44,7 @@ function mapUploadRecord(row: UploadRow): UploadRecord {
   }
 }
 
+/** Inserts a new upload with status `processing`. */
 export async function createUpload(input: CreateUploadInput): Promise<void> {
   await pool.query(
     `INSERT INTO uploads (
@@ -59,6 +61,7 @@ export async function createUpload(input: CreateUploadInput): Promise<void> {
   )
 }
 
+/** Marks upload `done`, sets line count and completed_at. */
 export async function completeUpload(
   uploadId: string,
   lineCount: number,
@@ -71,6 +74,7 @@ export async function completeUpload(
   )
 }
 
+/** Fetches upload metadata by primary key; null if not found. */
 export async function getUploadById(
   uploadId: string,
 ): Promise<UploadRecord | null> {
@@ -86,7 +90,10 @@ export async function getUploadById(
   return mapUploadRecord(row)
 }
 
-/** Used to skip re-ingest when the same file bytes were uploaded before. */
+/**
+ * Finds the most recent done upload with the given SHA-256 hash.
+ * Used to skip re-ingest when the same file bytes were uploaded before.
+ */
 export async function findDoneUploadByContentHash(
   contentHash: string,
 ): Promise<DoneUploadByHash | null> {
@@ -111,6 +118,7 @@ export async function findDoneUploadByContentHash(
   }
 }
 
+/** Marks upload `failed` and stores the error message. */
 export async function failUpload(
   uploadId: string,
   errorMessage: string,

@@ -2,6 +2,7 @@
 import { useNavigate } from 'react-router-dom'
 import { FileUpload } from '../components/FileUpload/FileUpload.tsx'
 
+/** Upload page; navigates to viewer on successful POST. */
 export function HomePage() {
   const navigate = useNavigate()
 

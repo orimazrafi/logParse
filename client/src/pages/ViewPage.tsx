@@ -6,6 +6,7 @@ import styles from './ViewPage.module.css'
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+/** Log viewer route; rejects invalid uploadId before rendering the table. */
 export function ViewPage() {
   const { uploadId } = useParams<{ uploadId: string }>()
 

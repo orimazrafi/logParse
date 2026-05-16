@@ -15,6 +15,7 @@ type Props = {
   onFullscreenToggle: () => void
 }
 
+/** Header, search input, fullscreen toggle, and back link. */
 export function LogEntriesToolbar({
   originalName,
   total,

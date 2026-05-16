@@ -12,9 +12,11 @@ import { ALLOWED_EXTENSIONS, MAX_FILE_SIZE, UPLOAD_DIR } from '../config.js'
 fs.mkdirSync(UPLOAD_DIR, { recursive: true })
 
 const storage = multer.diskStorage({
+  /** Writes uploaded files under UPLOAD_DIR. */
   destination: (_req, _file, cb) => {
     cb(null, UPLOAD_DIR)
   },
+  /** Names file `{uuid}{ext}`; stem becomes uploads.id. */
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase()
     const id = crypto.randomUUID() // becomes uploads.id and log_entries.upload_id
@@ -22,6 +24,7 @@ const storage = multer.diskStorage({
   },
 })
 
+/** Rejects uploads whose extension is not in ALLOWED_EXTENSIONS. */
 function fileFilter(
   _req: Request,
   file: Express.Multer.File,

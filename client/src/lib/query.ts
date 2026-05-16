@@ -28,6 +28,7 @@ export const uploadKeys = {
 
 export const LOG_ENTRIES_PAGE_SIZE = 100
 
+/** POST multipart file to /api/uploads; throws ApiError on failure. */
 export async function uploadLogFile(file: File): Promise<UploadResult> {
   const formData = new FormData()
   formData.append('file', file)
@@ -41,6 +42,7 @@ export async function uploadLogFile(file: File): Promise<UploadResult> {
   return ensureOk(res, data)
 }
 
+/** GET one page of log entries (limit/offset/q). */
 export async function fetchLogEntriesPage(
   uploadId: string,
   offset: number,
@@ -61,6 +63,7 @@ export async function fetchLogEntriesPage(
   return ensureOk(res, data)
 }
 
+/** React Query mutation for file upload; invalidates cache on success. */
 export function useUploadMutation(options?: {
   onSuccess?: (result: UploadResult) => void
 }) {
@@ -77,6 +80,7 @@ export function useUploadMutation(options?: {
   })
 }
 
+/** Infinite query over log entry pages for one upload and optional search. */
 export function useLogEntriesInfiniteQuery(
   uploadId: string | null,
   search?: string,
@@ -97,6 +101,7 @@ export function useLogEntriesInfiniteQuery(
   })
 }
 
+/** Normalizes unknown errors (ApiError, Error, network) to a display string. */
 export function getUploadErrorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message
   if (error instanceof Error) return error.message

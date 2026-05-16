@@ -2,6 +2,7 @@
 import { pool } from '../db/pool.js'
 import { ingestFile } from './ingestPipeline.js'
 
+/** Runs ingestFile inside BEGIN/COMMIT; rolls back on any error. */
 export async function ingestLogFile(
   uploadId: string,
   filePath: string,

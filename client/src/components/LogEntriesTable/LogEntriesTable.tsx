@@ -17,6 +17,7 @@ type Props = {
   uploadId: string
 }
 
+/** Orchestrates toolbar, feedback, infinite query, and virtualized log table. */
 export function LogEntriesTable({ uploadId }: Props) {
   const { searchInput, setSearchInput, searchQuery } = useDebouncedSearchParam()
   const { fullscreen, setFullscreen } = useFullscreenParam()

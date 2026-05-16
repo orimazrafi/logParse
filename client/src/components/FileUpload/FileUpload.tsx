@@ -21,11 +21,13 @@ export function FileUpload({ onUploadSuccess }: Props) {
     onSuccess: (result) => onUploadSuccess?.(result.id),
   })
 
+  /** Resets mutation state when user picks a different file. */
   function handleFileChange(file: File | null) {
     setSelectedFile(file)
     upload.reset()
   }
 
+  /** Triggers POST /api/uploads for the selected file. */
   function handleUpload() {
     if (!selectedFile) return
     upload.mutate(selectedFile)

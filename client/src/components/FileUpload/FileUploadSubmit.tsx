@@ -6,6 +6,7 @@ type Props = {
   onSubmit: () => void
 }
 
+/** Upload button with pending label while mutation runs. */
 export function FileUploadSubmit({ disabled, isPending, onSubmit }: Props) {
   return (
     <button

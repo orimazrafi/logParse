@@ -2,6 +2,7 @@
 import { Link, Outlet } from 'react-router-dom'
 import styles from './AppLayout.module.css'
 
+/** Site shell with header brand link and nested route outlet. */
 export function AppLayout() {
   return (
     <div id="app">

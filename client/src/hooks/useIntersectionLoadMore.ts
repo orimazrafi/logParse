@@ -15,6 +15,10 @@ type Options = {
   resetKey?: unknown
 }
 
+/**
+ * Observes a sentinel inside a scroll root; calls onLoadMore when it enters view.
+ * Used for infinite scroll without scroll-event listeners.
+ */
 export function useIntersectionLoadMore({
   rootRef,
   targetRef,

@@ -12,6 +12,7 @@ import { VirtualizedTableHeader } from './header/VirtualizedTableHeader.tsx'
 import type { VirtualizedTableProps } from './types.ts'
 import styles from './VirtualizedTable.module.css'
 
+/** Combines base table class with fill-height and optional custom class. */
 function tableClassName(
   fillHeight: boolean,
   className?: string,
@@ -22,6 +23,7 @@ function tableClassName(
   return classes.join(' ')
 }
 
+/** Generic virtualized table with header, body, and optional infinite scroll. */
 export function VirtualizedTable<T>({
   columns,
   rows,

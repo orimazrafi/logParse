@@ -5,6 +5,7 @@ import { HighlightedMessage } from './HighlightedMessage.tsx'
 import styles from './logEntryCells.module.css'
 import { LogEntryLevelBadge } from './LogEntryLevelBadge.tsx'
 
+/** Column definitions for time, level badge, and searchable message. */
 export function buildLogEntryColumns(
   searchQuery: string,
 ): VirtualizedTableColumn<LogEntry>[] {

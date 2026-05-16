@@ -7,6 +7,7 @@ type Props = {
   query: string
 }
 
+/** Renders message text with <mark> around case-insensitive query matches. */
 export function HighlightedMessage({ message, query }: Props) {
   if (!query) return message
 

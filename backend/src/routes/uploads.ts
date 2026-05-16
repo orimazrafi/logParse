@@ -20,7 +20,10 @@ import { getUploadById } from '../repositories/uploads.js'
 
 const router = Router()
 
-/** Paginated entries for a completed upload. */
+/**
+ * GET /:uploadId/entries — paginated log lines for a completed upload.
+ * Query: limit, offset, optional q (message search).
+ */
 router.get('/:uploadId/entries', async (req, res, next) => {
   try {
     const upload = await getUploadById(req.params.uploadId)
@@ -43,7 +46,10 @@ router.get('/:uploadId/entries', async (req, res, next) => {
   }
 })
 
-/** Multipart upload → disk → hash → ingest or reuse existing rows. */
+/**
+ * POST / — multipart upload → disk → hash → ingest or reuse by content hash.
+ * On failure, marks upload failed if a row was created.
+ */
 router.post('/', parseLogFileUpload, async (req, res, next) => {
   const fileName = req.file ? getFilename(req.file) : null
 

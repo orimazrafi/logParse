@@ -5,12 +5,14 @@ type Props = {
   result: UploadResult
 }
 
+/** Human-readable file size (B / KB / MB). */
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
+/** Summary after a successful upload (new or deduplicated). */
 export function FileUploadResult({ result }: Props) {
   return (
     <div className={styles.result} role="status">
