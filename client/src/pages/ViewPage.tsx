@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { LogEntriesTable } from '../components/LogEntriesTable.tsx'
+import { LogEntriesTable } from '../components/LogEntriesTable/LogEntriesTable.tsx'
 import './ViewPage.css'
 
 const UUID_RE =
