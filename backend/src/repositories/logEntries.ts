@@ -68,20 +68,67 @@ function messageFilterClause(
   return ` AND message ILIKE $${params.length}`
 }
 
+type EntriesSqlQuery = {
+  sql: string
+  params: unknown[]
+}
+
+/** Builds COUNT(*) for an upload, with optional message search. */
+function buildEntriesCountQuery(
+  uploadId: string,
+  search?: string,
+): EntriesSqlQuery {
+  const params: unknown[] = [uploadId]
+  const messageSearchSql = messageFilterClause(search, params)
+
+  const sql = `SELECT COUNT(*)::text AS count FROM log_entries WHERE upload_id = $1${messageSearchSql}`
+
+  return { sql, params }
+}
+
+/** Runs the COUNT query and returns the total as a number. */
+async function fetchEntriesCount(query: EntriesSqlQuery): Promise<number> {
+  const result = await pool.query<{ count: string }>(query.sql, query.params)
+  return Number(result.rows[0]?.count ?? 0)
+}
+
 /** Total log lines for an upload, optionally filtered by message substring. */
 export async function countByUploadId(
   uploadId: string,
   search?: string,
 ): Promise<number> {
+  const query = buildEntriesCountQuery(uploadId, search)
+  return fetchEntriesCount(query)
+}
+
+/** Builds SELECT + LIMIT/OFFSET for one page of log_entries. */
+function buildPaginatedEntriesQuery(
+  uploadId: string,
+  limit: number,
+  offset: number,
+  search?: string,
+): EntriesSqlQuery {
   const params: unknown[] = [uploadId]
-  const messageFilter = messageFilterClause(search, params)
+  const messageSearchSql = messageFilterClause(search, params)
+  const limitPlaceholder = params.length + 1
+  const offsetPlaceholder = params.length + 2
+  params.push(limit, offset)
 
-  const result = await pool.query<{ count: string }>(
-    `SELECT COUNT(*)::text AS count FROM log_entries WHERE upload_id = $1${messageFilter}`,
-    params,
-  )
+  const sql = `SELECT id, time, level, message
+     FROM log_entries
+     WHERE upload_id = $1${messageSearchSql}
+     ORDER BY time ASC, id ASC
+     LIMIT $${limitPlaceholder} OFFSET $${offsetPlaceholder}`
 
-  return Number(result.rows[0]?.count ?? 0)
+  return { sql, params }
+}
+
+/** Runs the paginated SELECT and returns raw DB rows. */
+async function fetchLogEntryRows(
+  query: EntriesSqlQuery,
+): Promise<LogEntryRow[]> {
+  const result = await pool.query<LogEntryRow>(query.sql, query.params)
+  return result.rows
 }
 
 /** Paginated log lines for an upload, ordered by time then id. */
@@ -91,20 +138,7 @@ export async function findByUploadId(
   offset: number,
   search?: string,
 ): Promise<LogEntryDto[]> {
-  const params: unknown[] = [uploadId]
-  const messageFilter = messageFilterClause(search, params)
-  const limitIndex = params.length + 1
-  const offsetIndex = params.length + 2
-  params.push(limit, offset)
-
-  const result = await pool.query<LogEntryRow>(
-    `SELECT id, time, level, message
-     FROM log_entries
-     WHERE upload_id = $1${messageFilter}
-     ORDER BY time ASC, id ASC
-     LIMIT $${limitIndex} OFFSET $${offsetIndex}`,
-    params,
-  )
-
-  return result.rows.map(mapRow)
+  const query = buildPaginatedEntriesQuery(uploadId, limit, offset, search)
+  const rows = await fetchLogEntryRows(query)
+  return rows.map(mapRow)
 }

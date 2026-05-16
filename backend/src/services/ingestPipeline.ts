@@ -9,9 +9,13 @@ import { INGEST_BATCH_SIZE } from '../config.js'
 import { insertLogBatch } from '../repositories/logEntries.js'
 import { parseLogLine, type ParsedLogLine } from './parseLogLine.js'
 
+type IngestState = {
+  lineCount: number
+  batch: ParsedLogLine[]
+}
+
 /** Opens a chunked readline stream over a log file (does not load whole file). */
 function openLineStream(filePath: string) {
-  // Read in chunks — never load the whole file into memory.
   const input = createReadStream(filePath, {
     highWaterMark: 64 * 1024,
   })
@@ -19,6 +23,7 @@ function openLineStream(filePath: string) {
   return createInterface({ input, crlfDelay: Infinity })
 }
 
+/** Inserts one batch; returns how many rows were written (0 when empty). */
 async function flushBatch(
   client: PoolClient,
   uploadId: string,
@@ -29,6 +34,31 @@ async function flushBatch(
   return batch.length
 }
 
+/**
+ * Parses one raw line, appends to the pending batch, and flushes when full.
+ * Returns updated line count and batch (empty after a flush).
+ */
+async function processLine(
+  line: string,
+  state: IngestState,
+  client: PoolClient,
+  uploadId: string,
+): Promise<IngestState> {
+  const parsed = parseLogLine(line)
+  if (!parsed) return state
+
+  const batch = [...state.batch, parsed]
+  if (batch.length < INGEST_BATCH_SIZE) {
+    return { ...state, batch }
+  }
+
+  const flushed = await flushBatch(client, uploadId, batch)
+  return {
+    lineCount: state.lineCount + flushed,
+    batch: [],
+  }
+}
+
 /** Streams file lines, parses, and batch-inserts until EOF; returns total line count. */
 export async function ingestFile(
   client: PoolClient,
@@ -36,21 +66,12 @@ export async function ingestFile(
   filePath: string,
 ): Promise<number> {
   const lines = openLineStream(filePath)
-  let lineCount = 0
-  let batch: ParsedLogLine[] = []
+  let state: IngestState = { lineCount: 0, batch: [] }
 
   for await (const line of lines) {
-    const parsed = parseLogLine(line)
-    if (!parsed) continue
-
-    batch.push(parsed)
-
-    if (batch.length >= INGEST_BATCH_SIZE) {
-      lineCount += await flushBatch(client, uploadId, batch)
-      batch = []
-    }
+    state = await processLine(line, state, client, uploadId)
   }
 
-  lineCount += await flushBatch(client, uploadId, batch)
-  return lineCount
+  const trailing = await flushBatch(client, uploadId, state.batch)
+  return state.lineCount + trailing
 }

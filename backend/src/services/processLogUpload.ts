@@ -46,6 +46,11 @@ export function missingFileError(
   return null
 }
 
+/** Deletes an uploaded file from disk; ignores errors if already gone. */
+async function deleteUploadedFile(filePath: string): Promise<void> {
+  await fs.unlink(filePath).catch(() => {})
+}
+
 /** Maps an existing done upload (same content hash) to the POST response body. */
 function toReusedResponse(
   existing: DoneUploadByHash,
@@ -109,8 +114,7 @@ export async function processLogUpload(
   const isExisting = await findDoneUploadByContentHash(contentHash)
 
   if (isExisting) {
-    // Duplicate content: drop the just-uploaded disk file, point client at existing upload.
-    await fs.unlink(file.path).catch(() => {})
+    await deleteUploadedFile(file.path)
     return { status: 200, body: toReusedResponse(isExisting, file) }
   }
 

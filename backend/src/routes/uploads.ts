@@ -34,10 +34,11 @@ router.get('/:uploadId/entries', async (req, res, next) => {
       return
     }
 
+    const entriesQuery = parseEntriesQuery(req.query)
     const body = await buildLogEntriesPage(
       req.params.uploadId,
       upload!,
-      parseEntriesQuery(req.query),
+      entriesQuery,
     )
 
     res.json(body)
