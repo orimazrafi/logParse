@@ -1,6 +1,7 @@
 import type { LogEntry } from '../../../api/types.ts'
 import { VirtualizedTable } from '../../VirtualizedTable/VirtualizedTable.tsx'
 import type { VirtualizedTableColumn } from '../../VirtualizedTable/types.ts'
+import styles from '../LogEntriesTable.module.css'
 
 type Props = {
   columns: VirtualizedTableColumn<LogEntry>[]
@@ -20,7 +21,7 @@ export function LogEntriesVirtualizedBody({
   onLoadMore,
 }: Props) {
   return (
-    <div className="log-entries-table-wrap">
+    <div className={styles.tableWrap}>
       <VirtualizedTable
         columns={columns}
         rows={entries}
@@ -33,12 +34,12 @@ export function LogEntriesVirtualizedBody({
       />
 
       {isFetchingNextPage && (
-        <p className="log-entries-status log-entries-loading-more">
+        <p className={`${styles.status} ${styles.loadingMore}`}>
           Loading more…
         </p>
       )}
       {!hasMore && (
-        <p className="log-entries-status log-entries-end">End of log</p>
+        <p className={`${styles.status} ${styles.end}`}>End of log</p>
       )}
     </div>
   )

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { VirtualizedTableColumn } from '../types.ts'
+import styles from '../VirtualizedTable.module.css'
 
 type Props<T> = {
   columns: VirtualizedTableColumn<T>[]
@@ -8,7 +9,7 @@ type Props<T> = {
 
 export function VirtualizedTableHeader<T>({ columns, gridStyle }: Props<T>) {
   return (
-    <div className="virtual-table-header" role="row" style={gridStyle}>
+    <div className={styles.header} role="row" style={gridStyle}>
       {columns.map((column) => (
         <div
           key={column.id}

@@ -1,4 +1,5 @@
 import { getUploadErrorMessage } from '../../../lib/query.ts'
+import styles from '../LogEntriesTable.module.css'
 
 type Props = {
   isLoading: boolean
@@ -18,12 +19,12 @@ export function LogEntriesFeedback({
   searchQuery,
 }: Props) {
   if (isLoading || (isFetching && !isFetchingNextPage)) {
-    return <p className="log-entries-status">Loading…</p>
+    return <p className={styles.status}>Loading…</p>
   }
 
   if (error) {
     return (
-      <p className="log-entries-error" role="alert">
+      <p className={styles.error} role="alert">
         {getUploadErrorMessage(error)}
       </p>
     )
@@ -31,7 +32,7 @@ export function LogEntriesFeedback({
 
   if (isEmpty) {
     return (
-      <p className="log-entries-status">
+      <p className={styles.status}>
         {searchQuery
           ? `No lines matching "${searchQuery}".`
           : 'No log lines found for this file.'}

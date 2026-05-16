@@ -1,3 +1,5 @@
+import styles from './FileUpload.module.css'
+
 type Props = {
   selectedFile: File | null
   onFileChange: (file: File | null) => void
@@ -12,8 +14,8 @@ function formatBytes(bytes: number): string {
 export function FilePicker({ selectedFile, onFileChange }: Props) {
   return (
     <>
-      <label className="file-upload-label">
-        <span className="file-upload-label-text">Choose file</span>
+      <label className={styles.label}>
+        <span className={styles.labelText}>Choose file</span>
         <input
           type="file"
           name="file"
@@ -23,7 +25,7 @@ export function FilePicker({ selectedFile, onFileChange }: Props) {
       </label>
 
       {selectedFile && (
-        <p className="file-upload-meta">
+        <p className={styles.meta}>
           {selectedFile.name} ({formatBytes(selectedFile.size)})
         </p>
       )}

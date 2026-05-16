@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { LogEntriesTable } from '../components/LogEntriesTable/LogEntriesTable.tsx'
-import './ViewPage.css'
+import styles from './ViewPage.module.css'
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -10,7 +10,7 @@ export function ViewPage() {
 
   if (!uploadId || !UUID_RE.test(uploadId)) {
     return (
-      <section className="view-page view-page--invalid">
+      <section className={`${styles.page} ${styles.invalid}`}>
         <p>Invalid upload link.</p>
         <Link to="/">Back to upload</Link>
       </section>
@@ -18,7 +18,7 @@ export function ViewPage() {
   }
 
   return (
-    <section className="view-page">
+    <section className={styles.page}>
       <LogEntriesTable uploadId={uploadId} />
     </section>
   )

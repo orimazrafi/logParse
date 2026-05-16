@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import styles from './logEntryCells.module.css'
 
 type Props = {
   message: string
@@ -19,7 +20,7 @@ export function HighlightedMessage({ message, query }: Props) {
       parts.push(message.slice(cursor, matchIndex))
     }
     parts.push(
-      <mark key={matchIndex} className="log-search-highlight">
+      <mark key={matchIndex} className={styles.searchHighlight}>
         {message.slice(matchIndex, matchIndex + query.length)}
       </mark>,
     )

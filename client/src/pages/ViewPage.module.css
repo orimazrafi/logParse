@@ -1,12 +1,12 @@
-.view-page {
+.page {
   text-align: left;
 }
 
-.view-page--invalid {
+.invalid {
   padding: 48px 24px;
   text-align: center;
 }
 
-.view-page--invalid a {
+.invalid a {
   color: var(--accent);
 }

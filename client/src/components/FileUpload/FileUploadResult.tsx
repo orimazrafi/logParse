@@ -1,4 +1,5 @@
 import type { UploadResult } from '../../api/types.ts'
+import styles from './FileUpload.module.css'
 
 type Props = {
   result: UploadResult
@@ -12,7 +13,7 @@ function formatBytes(bytes: number): string {
 
 export function FileUploadResult({ result }: Props) {
   return (
-    <div className="file-upload-result" role="status">
+    <div className={styles.result} role="status">
       <p>
         {result.reused
           ? 'Same file as before — showing existing data from the database'

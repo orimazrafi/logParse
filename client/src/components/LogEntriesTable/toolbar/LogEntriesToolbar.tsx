@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import styles from '../LogEntriesTable.module.css'
 import { LogEntriesHeader } from './LogEntriesHeader.tsx'
 import { LogEntriesSearchInput } from './LogEntriesSearchInput.tsx'
 
@@ -26,7 +27,7 @@ export function LogEntriesToolbar({
   onFullscreenToggle,
 }: Props) {
   return (
-    <div className="log-entries-toolbar">
+    <div className={styles.toolbar}>
       <LogEntriesHeader
         originalName={originalName}
         total={total}
@@ -34,7 +35,7 @@ export function LogEntriesToolbar({
         searchQuery={searchQuery}
       />
 
-      <div className="log-entries-actions">
+      <div className={styles.actions}>
         <LogEntriesSearchInput
           value={searchInput}
           onChange={onSearchChange}
@@ -43,14 +44,14 @@ export function LogEntriesToolbar({
 
         <button
           type="button"
-          className="log-entries-fullscreen"
+          className={styles.fullscreenBtn}
           onClick={onFullscreenToggle}
         >
           {fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
         </button>
 
         {!fullscreen && (
-          <Link to="/" className="log-entries-back">
+          <Link to="/" className={styles.back}>
             Upload
           </Link>
         )}

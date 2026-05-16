@@ -8,7 +8,7 @@ import { LogEntriesVirtualizedBody } from './body/LogEntriesVirtualizedBody.tsx'
 import { buildLogEntryColumns } from './body/cells/logEntryColumns.tsx'
 import { LogEntriesFeedback } from './feedback/LogEntriesFeedback.tsx'
 import { LogEntriesToolbar } from './toolbar/LogEntriesToolbar.tsx'
-import './LogEntriesTable.css'
+import styles from './LogEntriesTable.module.css'
 
 type Props = {
   uploadId: string
@@ -42,8 +42,8 @@ export function LogEntriesTable({ uploadId }: Props) {
   const total = firstPage?.total ?? 0
   const originalName = firstPage?.originalName ?? ''
   const sectionClassName = fullscreen
-    ? 'log-entries log-entries--fullscreen'
-    : 'log-entries'
+    ? `${styles.root} ${styles.fullscreen}`
+    : styles.root
 
   return (
     <section className={sectionClassName}>

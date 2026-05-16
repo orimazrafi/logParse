@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { useRef } from 'react'
 import { useIntersectionLoadMore } from '../../../hooks/useIntersectionLoadMore.ts'
 import type { VirtualizedTableColumn } from '../types.ts'
+import styles from '../VirtualizedTable.module.css'
 import { VirtualizedTableRow } from './VirtualizedTableRow.tsx'
 import { VirtualizedTableSentinel } from './VirtualizedTableSentinel.tsx'
 
@@ -21,10 +22,10 @@ type Props<T> = {
   loadMoreRootMargin: string
 }
 
-function scrollClassName(fillHeight: boolean) {
+function scrollClassName(fillHeight: boolean): string {
   return fillHeight
-    ? 'virtual-table-scroll virtual-table-scroll--fill'
-    : 'virtual-table-scroll'
+    ? `${styles.scroll} ${styles.scrollFill}`
+    : styles.scroll
 }
 
 export function VirtualizedTableBody<T>({
@@ -71,7 +72,7 @@ export function VirtualizedTableBody<T>({
       style={fillHeight ? undefined : { height }}
     >
       <div
-        className="virtual-table-scroll-inner"
+        className={styles.scrollInner}
         style={{ height: totalHeight }}
       >
         {virtualRows.map((virtualRow) => (

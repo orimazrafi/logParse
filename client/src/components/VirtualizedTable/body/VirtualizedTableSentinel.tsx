@@ -1,4 +1,5 @@
 import type { Ref } from 'react'
+import styles from '../VirtualizedTable.module.css'
 
 type Props = {
   sentinelRef: Ref<HTMLDivElement>
@@ -9,7 +10,7 @@ export function VirtualizedTableSentinel({ sentinelRef, totalHeight }: Props) {
   return (
     <div
       ref={sentinelRef}
-      className="virtual-table-sentinel"
+      className={styles.sentinel}
       style={{ transform: `translateY(${totalHeight}px)` }}
       aria-hidden
     />

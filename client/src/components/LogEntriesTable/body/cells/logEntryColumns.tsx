@@ -1,6 +1,7 @@
 import type { LogEntry } from '../../../../api/types.ts'
 import type { VirtualizedTableColumn } from '../../../VirtualizedTable/types.ts'
 import { HighlightedMessage } from './HighlightedMessage.tsx'
+import styles from './logEntryCells.module.css'
 import { LogEntryLevelBadge } from './LogEntryLevelBadge.tsx'
 
 export function buildLogEntryColumns(
@@ -10,19 +11,18 @@ export function buildLogEntryColumns(
     {
       id: 'time',
       header: 'Time',
-      className: 'col-time',
+      className: styles.colTime,
       cell: (entry) => new Date(entry.time).toLocaleString(),
     },
     {
       id: 'level',
       header: 'Level',
-      className: 'col-level',
       cell: (entry) => <LogEntryLevelBadge level={entry.level} />,
     },
     {
       id: 'message',
       header: 'Message',
-      className: 'col-message',
+      className: styles.colMessage,
       cell: (entry) => (
         <HighlightedMessage message={entry.message} query={searchQuery} />
       ),

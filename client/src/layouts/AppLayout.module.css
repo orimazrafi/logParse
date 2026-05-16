@@ -1,4 +1,4 @@
-.app-header {
+.header {
   display: flex;
   align-items: center;
   padding: 16px 24px;
@@ -6,7 +6,7 @@
   text-align: left;
 }
 
-.app-brand {
+.brand {
   font-family: var(--heading);
   font-size: 1.1rem;
   font-weight: 600;
@@ -14,6 +14,6 @@
   text-decoration: none;
 }
 
-.app-brand:hover {
+.brand:hover {
   color: var(--accent);
 }

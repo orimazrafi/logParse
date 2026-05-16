@@ -1,9 +1,20 @@
+import styles from './logEntryCells.module.css'
+
 type Props = {
   level: string
 }
 
+const LEVEL_CLASS: Record<string, string> = {
+  info: styles.levelInfo,
+  warning: styles.levelWarning,
+  error: styles.levelError,
+  debug: styles.levelDebug,
+}
+
 export function LogEntryLevelBadge({ level }: Props) {
+  const levelClass = LEVEL_CLASS[level.toLowerCase()] ?? styles.levelDebug
+
   return (
-    <span className={`level-badge level-${level.toLowerCase()}`}>{level}</span>
+    <span className={`${styles.levelBadge} ${levelClass}`}>{level}</span>
   )
 }

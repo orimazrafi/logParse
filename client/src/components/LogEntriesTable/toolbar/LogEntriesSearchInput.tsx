@@ -1,3 +1,5 @@
+import styles from '../LogEntriesTable.module.css'
+
 type Props = {
   value: string
   onChange: (value: string) => void
@@ -6,8 +8,8 @@ type Props = {
 
 export function LogEntriesSearchInput({ value, onChange, onClear }: Props) {
   return (
-    <label className="log-entries-search">
-      <span className="visually-hidden">Search messages</span>
+    <label className={styles.search}>
+      <span className={styles.visuallyHidden}>Search messages</span>
       <input
         type="search"
         value={value}
@@ -18,7 +20,7 @@ export function LogEntriesSearchInput({ value, onChange, onClear }: Props) {
       {value && (
         <button
           type="button"
-          className="log-entries-clear"
+          className={styles.clear}
           onClick={onClear}
           aria-label="Clear search"
         >

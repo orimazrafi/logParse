@@ -7,7 +7,7 @@ import { FilePicker } from './FilePicker.tsx'
 import { FileUploadError } from './FileUploadError.tsx'
 import { FileUploadResult } from './FileUploadResult.tsx'
 import { FileUploadSubmit } from './FileUploadSubmit.tsx'
-import './FileUpload.css'
+import styles from './FileUpload.module.css'
 
 type Props = {
   onUploadSuccess?: (uploadId: string) => void
@@ -33,7 +33,7 @@ export function FileUpload({ onUploadSuccess }: Props) {
   const result = upload.isSuccess ? upload.data : null
 
   return (
-    <section className="file-upload">
+    <section className={styles.root}>
       <h1>Upload log file</h1>
 
       <FilePicker selectedFile={selectedFile} onFileChange={handleFileChange} />

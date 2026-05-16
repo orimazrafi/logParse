@@ -1,6 +1,7 @@
 import type { VirtualItem } from '@tanstack/react-virtual'
 import type { CSSProperties } from 'react'
 import type { VirtualizedTableColumn } from '../types.ts'
+import styles from '../VirtualizedTable.module.css'
 
 type Props<T> = {
   row: T
@@ -21,7 +22,7 @@ export function VirtualizedTableRow<T>({
     <div
       data-index={virtualRow.index}
       ref={measureRef}
-      className="virtual-table-row"
+      className={styles.row}
       role="row"
       style={{
         ...gridStyle,

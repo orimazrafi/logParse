@@ -1,3 +1,5 @@
+import styles from '../LogEntriesTable.module.css'
+
 type Props = {
   originalName: string
   total: number
@@ -12,10 +14,10 @@ export function LogEntriesHeader({
   searchQuery,
 }: Props) {
   return (
-    <div className="log-entries-header">
+    <div className={styles.header}>
       <h2>Log entries</h2>
       {originalName && (
-        <p className="log-entries-meta">
+        <p className={styles.meta}>
           {originalName} · {total.toLocaleString()}{' '}
           {searchQuery ? 'matching' : ''} lines
           {loadedCount > 0 && (

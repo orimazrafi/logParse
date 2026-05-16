@@ -1,30 +1,25 @@
-.virtual-table {
+.table {
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
 }
 
-.virtual-table--fill {
+.tableFill {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
 }
 
-.virtual-table-scroll--fill {
-  flex: 1;
-  min-height: 200px;
-}
-
-.virtual-table-header,
-.virtual-table-row {
+.header,
+.row {
   display: grid;
   gap: 12px;
   align-items: start;
   padding: 10px 12px;
 }
 
-.virtual-table-header {
+.header {
   background: var(--code-bg);
   color: var(--text-h);
   font-weight: 600;
@@ -32,16 +27,21 @@
   border-bottom: 1px solid var(--border);
 }
 
-.virtual-table-scroll {
+.scroll {
   overflow: auto;
 }
 
-.virtual-table-scroll-inner {
+.scrollFill {
+  flex: 1;
+  min-height: 200px;
+}
+
+.scrollInner {
   position: relative;
   width: 100%;
 }
 
-.virtual-table-row {
+.row {
   position: absolute;
   left: 0;
   top: 0;
@@ -51,11 +51,11 @@
   border-bottom: 1px solid var(--border);
 }
 
-.virtual-table-row:hover {
+.row:hover {
   background: var(--accent-bg);
 }
 
-.virtual-table-sentinel {
+.sentinel {
   position: absolute;
   left: 0;
   width: 100%;

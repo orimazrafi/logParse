@@ -7,11 +7,14 @@ import {
 import { VirtualizedTableBody } from './body/VirtualizedTableBody.tsx'
 import { VirtualizedTableHeader } from './header/VirtualizedTableHeader.tsx'
 import type { VirtualizedTableProps } from './types.ts'
-import './VirtualizedTable.css'
+import styles from './VirtualizedTable.module.css'
 
-function tableClassName(fillHeight: boolean, className?: string) {
-  const classes = ['virtual-table']
-  if (fillHeight) classes.push('virtual-table--fill')
+function tableClassName(
+  fillHeight: boolean,
+  className?: string,
+): string {
+  const classes = [styles.table]
+  if (fillHeight) classes.push(styles.tableFill)
   if (className) classes.push(className)
   return classes.join(' ')
 }

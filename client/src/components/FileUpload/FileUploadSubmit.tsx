@@ -1,3 +1,5 @@
+import styles from './FileUpload.module.css'
+
 type Props = {
   disabled: boolean
   isPending: boolean
@@ -8,7 +10,7 @@ export function FileUploadSubmit({ disabled, isPending, onSubmit }: Props) {
   return (
     <button
       type="button"
-      className="file-upload-submit"
+      className={styles.submit}
       disabled={disabled}
       onClick={onSubmit}
     >
