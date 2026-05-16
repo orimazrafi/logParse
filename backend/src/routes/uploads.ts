@@ -53,10 +53,12 @@ router.get('/:uploadId/entries', async (req, res, next) => {
       Math.max(1, Number(req.query.limit) || DEFAULT_LIMIT),
     )
     const offset = Math.max(0, Number(req.query.offset) || 0)
+    const search =
+      typeof req.query.q === 'string' ? req.query.q.trim() : undefined
 
     const [entries, total] = await Promise.all([
-      findByUploadId(uploadId, limit, offset),
-      countByUploadId(uploadId),
+      findByUploadId(uploadId, limit, offset, search),
+      countByUploadId(uploadId, search),
     ])
 
     const body: LogEntriesResponse = {
@@ -65,6 +67,7 @@ router.get('/:uploadId/entries', async (req, res, next) => {
       total,
       limit,
       offset,
+      ...(search ? { search } : {}),
       entries,
     }
 

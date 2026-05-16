@@ -15,6 +15,7 @@ export function VirtualizedTable<T>({
   getRowKey,
   gridTemplateColumns,
   height = DEFAULT_HEIGHT,
+  fillHeight = false,
   rowEstimatePx = DEFAULT_ROW_ESTIMATE,
   overscan = DEFAULT_OVERSCAN,
   className,
@@ -27,7 +28,13 @@ export function VirtualizedTable<T>({
 
   return (
     <div
-      className={['virtual-table', className].filter(Boolean).join(' ')}
+      className={[
+        'virtual-table',
+        fillHeight && 'virtual-table--fill',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       role="table"
       style={gridStyle}
     >
@@ -38,6 +45,7 @@ export function VirtualizedTable<T>({
         getRowKey={getRowKey}
         gridStyle={gridStyle}
         height={height}
+        fillHeight={fillHeight}
         rowEstimatePx={rowEstimatePx}
         overscan={overscan}
         hasMore={hasMore}

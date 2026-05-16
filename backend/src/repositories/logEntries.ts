@@ -42,10 +42,34 @@ export async function insertLogBatch(
   )
 }
 
-export async function countByUploadId(uploadId: string): Promise<number> {
+const MAX_SEARCH_LENGTH = 200
+
+function normalizeSearch(search: string | undefined): string | undefined {
+  const trimmed = search?.trim()
+  if (!trimmed) return undefined
+  return trimmed.slice(0, MAX_SEARCH_LENGTH)
+}
+
+function messageFilterClause(
+  search: string | undefined,
+  params: unknown[],
+): string {
+  const term = normalizeSearch(search)
+  if (!term) return ''
+  params.push(`%${term}%`)
+  return ` AND message ILIKE $${params.length}`
+}
+
+export async function countByUploadId(
+  uploadId: string,
+  search?: string,
+): Promise<number> {
+  const params: unknown[] = [uploadId]
+  const messageFilter = messageFilterClause(search, params)
+
   const result = await pool.query<{ count: string }>(
-    `SELECT COUNT(*)::text AS count FROM log_entries WHERE upload_id = $1`,
-    [uploadId],
+    `SELECT COUNT(*)::text AS count FROM log_entries WHERE upload_id = $1${messageFilter}`,
+    params,
   )
 
   return Number(result.rows[0]?.count ?? 0)
@@ -55,14 +79,21 @@ export async function findByUploadId(
   uploadId: string,
   limit: number,
   offset: number,
+  search?: string,
 ): Promise<LogEntryDto[]> {
+  const params: unknown[] = [uploadId]
+  const messageFilter = messageFilterClause(search, params)
+  const limitIndex = params.length + 1
+  const offsetIndex = params.length + 2
+  params.push(limit, offset)
+
   const result = await pool.query<LogEntryRow>(
     `SELECT id, time, level, message
      FROM log_entries
-     WHERE upload_id = $1
+     WHERE upload_id = $1${messageFilter}
      ORDER BY time ASC, id ASC
-     LIMIT $2 OFFSET $3`,
-    [uploadId, limit, offset],
+     LIMIT $${limitIndex} OFFSET $${offsetIndex}`,
+    params,
   )
 
   return result.rows.map(mapRow)

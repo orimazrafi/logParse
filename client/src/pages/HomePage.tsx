@@ -1,0 +1,12 @@
+import { useNavigate } from 'react-router-dom'
+import { FileUpload } from '../components/FileUpload.tsx'
+
+export function HomePage() {
+  const navigate = useNavigate()
+
+  return (
+    <FileUpload
+      onUploadSuccess={(uploadId) => navigate(`/uploads/${uploadId}`)}
+    />
+  )
+}

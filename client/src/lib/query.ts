@@ -18,8 +18,8 @@ export const queryClient = new QueryClient({
 
 export const uploadKeys = {
   all: ['uploads'] as const,
-  entries: (uploadId: string) =>
-    [...uploadKeys.all, uploadId, 'entries'] as const,
+  entries: (uploadId: string, search = '') =>
+    [...uploadKeys.all, uploadId, 'entries', search] as const,
 }
 
 export const LOG_ENTRIES_PAGE_SIZE = 100
@@ -40,11 +40,14 @@ export async function uploadLogFile(file: File): Promise<UploadResult> {
 export async function fetchLogEntriesPage(
   uploadId: string,
   offset: number,
+  search?: string,
 ): Promise<LogEntriesPage> {
   const params = new URLSearchParams({
     limit: String(LOG_ENTRIES_PAGE_SIZE),
     offset: String(offset),
   })
+  const trimmed = search?.trim()
+  if (trimmed) params.set('q', trimmed)
 
   const res = await fetch(
     `/api/uploads/${uploadId}/entries?${params.toString()}`,
@@ -63,18 +66,23 @@ export function useUploadMutation(options?: {
     mutationFn: uploadLogFile,
     onSuccess: (result) => {
       void client.invalidateQueries({
-        queryKey: uploadKeys.entries(result.id),
+        queryKey: [...uploadKeys.all, result.id],
       })
       options?.onSuccess?.(result)
     },
   })
 }
 
-export function useLogEntriesInfiniteQuery(uploadId: string | null) {
+export function useLogEntriesInfiniteQuery(
+  uploadId: string | null,
+  search?: string,
+) {
+  const searchKey = search?.trim() ?? ''
+
   return useInfiniteQuery({
-    queryKey: uploadKeys.entries(uploadId ?? ''),
+    queryKey: uploadKeys.entries(uploadId ?? '', searchKey),
     queryFn: ({ pageParam }) =>
-      fetchLogEntriesPage(uploadId!, pageParam as number),
+      fetchLogEntriesPage(uploadId!, pageParam as number, searchKey),
     initialPageParam: 0,
     getNextPageParam: (lastPage) => {
       const nextOffset = lastPage.offset + lastPage.entries.length

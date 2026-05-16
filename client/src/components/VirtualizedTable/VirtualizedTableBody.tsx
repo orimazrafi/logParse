@@ -12,6 +12,7 @@ type Props<T> = {
   getRowKey: (row: T) => string | number
   gridStyle: CSSProperties
   height: number
+  fillHeight: boolean
   rowEstimatePx: number
   overscan: number
   hasMore: boolean
@@ -26,6 +27,7 @@ export function VirtualizedTableBody<T>({
   getRowKey,
   gridStyle,
   height,
+  fillHeight,
   rowEstimatePx,
   overscan,
   hasMore,
@@ -59,8 +61,13 @@ export function VirtualizedTableBody<T>({
   return (
     <div
       ref={scrollRef}
-      className="virtual-table-scroll"
-      style={{ height }}
+      className={[
+        'virtual-table-scroll',
+        fillHeight && 'virtual-table-scroll--fill',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      style={fillHeight ? undefined : { height }}
     >
       <div
         className="virtual-table-scroll-inner"

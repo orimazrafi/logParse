@@ -13,6 +13,7 @@ export type VirtualizedTableProps<T> = {
   getRowKey: (row: T) => string | number
   gridTemplateColumns: string
   height?: number
+  fillHeight?: boolean
   rowEstimatePx?: number
   overscan?: number
   className?: string

@@ -21,5 +21,6 @@ export type LogEntriesPage = {
   total: number
   limit: number
   offset: number
+  search?: string
   entries: LogEntry[]
 }

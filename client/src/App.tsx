@@ -1,16 +1,18 @@
-import { useState } from 'react'
-import { FileUpload } from './components/FileUpload'
-import { LogEntriesTable } from './components/LogEntriesTable'
-import './App.css'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { AppLayout } from './layouts/AppLayout.tsx'
+import { HomePage } from './pages/HomePage.tsx'
+import { ViewPage } from './pages/ViewPage.tsx'
 
 function App() {
-  const [viewUploadId, setViewUploadId] = useState<string | null>(null)
-
   return (
-    <main id="app">
-      <FileUpload onUploadSuccess={(id) => setViewUploadId(id)} />
-      {viewUploadId && <LogEntriesTable uploadId={viewUploadId} />}
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/uploads/:uploadId" element={<ViewPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }
 

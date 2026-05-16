@@ -11,5 +11,6 @@ export type LogEntriesResponse = {
   total: number
   limit: number
   offset: number
+  search?: string
   entries: LogEntryDto[]
 }
