@@ -2,6 +2,7 @@
  * Main log viewer: URL-backed search/fullscreen, infinite query, virtualized table.
  */
 import { useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import {
   useDebouncedSearchParam,
   useFullscreenParam,
@@ -10,14 +11,148 @@ import { useLogEntriesInfiniteQuery } from '../../lib/query.ts'
 import { LogEntriesVirtualizedBody } from './body/LogEntriesVirtualizedBody.tsx'
 import { buildLogEntryColumns } from './body/cells/logEntryColumns.tsx'
 import { LogEntriesFeedback } from './feedback/LogEntriesFeedback.tsx'
-import { LogEntriesToolbar } from './toolbar/LogEntriesToolbar.tsx'
 import styles from './LogEntriesTable.module.css'
 
 type Props = {
   uploadId: string
 }
 
-/** Orchestrates toolbar, feedback, infinite query, and virtualized log table. */
+function ToolbarHeader({
+  originalName,
+  total,
+  loadedCount,
+  searchQuery,
+}: {
+  originalName: string
+  total: number
+  loadedCount: number
+  searchQuery: string
+}) {
+  return (
+    <div className={styles.header}>
+      <h2>Log entries</h2>
+      {originalName && (
+        <p className={styles.meta}>
+          {originalName} · {total.toLocaleString()}{' '}
+          {searchQuery ? 'matching' : ''} lines
+          {loadedCount > 0 && (
+            <> · showing {loadedCount.toLocaleString()} loaded</>
+          )}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function MessageSearch({
+  value,
+  onChange,
+  onClear,
+}: {
+  value: string
+  onChange: (value: string) => void
+  onClear: () => void
+}) {
+  return (
+    <label className={styles.search}>
+      <span className={styles.visuallyHidden}>Search messages</span>
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Search message text…"
+        spellCheck={false}
+      />
+      {value && (
+        <button
+          type="button"
+          className={styles.clear}
+          onClick={onClear}
+          aria-label="Clear search"
+        >
+          ×
+        </button>
+      )}
+    </label>
+  )
+}
+
+function ToolbarActions({
+  searchInput,
+  onSearchChange,
+  onSearchClear,
+  fullscreen,
+  onFullscreenToggle,
+}: {
+  searchInput: string
+  onSearchChange: (value: string) => void
+  onSearchClear: () => void
+  fullscreen: boolean
+  onFullscreenToggle: () => void
+}) {
+  return (
+    <div className={styles.actions}>
+      <MessageSearch
+        value={searchInput}
+        onChange={onSearchChange}
+        onClear={onSearchClear}
+      />
+      <button
+        type="button"
+        className={styles.fullscreenBtn}
+        onClick={onFullscreenToggle}
+      >
+        {fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+      </button>
+      {!fullscreen && (
+        <Link to="/" className={styles.back}>
+          Upload
+        </Link>
+      )}
+    </div>
+  )
+}
+
+function LogEntriesToolbar({
+  originalName,
+  total,
+  loadedCount,
+  searchQuery,
+  searchInput,
+  onSearchChange,
+  onSearchClear,
+  fullscreen,
+  onFullscreenToggle,
+}: {
+  originalName: string
+  total: number
+  loadedCount: number
+  searchQuery: string
+  searchInput: string
+  onSearchChange: (value: string) => void
+  onSearchClear: () => void
+  fullscreen: boolean
+  onFullscreenToggle: () => void
+}) {
+  return (
+    <div className={styles.toolbar}>
+      <ToolbarHeader
+        originalName={originalName}
+        total={total}
+        loadedCount={loadedCount}
+        searchQuery={searchQuery}
+      />
+      <ToolbarActions
+        searchInput={searchInput}
+        onSearchChange={onSearchChange}
+        onSearchClear={onSearchClear}
+        fullscreen={fullscreen}
+        onFullscreenToggle={onFullscreenToggle}
+      />
+    </div>
+  )
+}
+
 export function LogEntriesTable({ uploadId }: Props) {
   const { searchInput, setSearchInput, searchQuery } = useDebouncedSearchParam()
   const { fullscreen, setFullscreen } = useFullscreenParam()
@@ -37,7 +172,6 @@ export function LogEntriesTable({ uploadId }: Props) {
     [searchQuery],
   )
 
-  // Flatten all loaded pages into one array for the virtualizer.
   const entries = useMemo(
     () => data?.pages.flatMap((page) => page.entries) ?? [],
     [data],
