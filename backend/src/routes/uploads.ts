@@ -8,7 +8,7 @@ import { LOG_FILE_FIELD, parseLogFileUpload } from '../middleware/upload.js'
 import {
   buildLogEntriesPage,
   parseEntriesQuery,
-  uploadAccessError,
+  uploadNotFoundResponse,
 } from '../services/logEntriesPage.js'
 import {
   markUploadFailed,
@@ -27,10 +27,10 @@ const router = Router()
 router.get('/:uploadId/entries', async (req, res, next) => {
   try {
     const upload = await getUploadById(req.params.uploadId)
-    const denied = uploadAccessError(upload)
+    const notFound = uploadNotFoundResponse(upload)
 
-    if (denied) {
-      res.status(denied.status).json({ error: denied.error })
+    if (notFound) {
+      res.status(notFound.status).json({ error: notFound.error })
       return
     }
 

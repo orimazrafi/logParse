@@ -17,8 +17,8 @@ export type EntriesQuery = {
   search?: string
 }
 
-export type UploadAccessError = {
-  status: number
+export type UploadNotFoundResponse = {
+  status: 404
   error: string
 }
 
@@ -37,22 +37,12 @@ export function parseEntriesQuery(
   return search ? { limit, offset, search } : { limit, offset }
 }
 
-/**
- * Checks whether the client may read entries for this upload.
- * Returns null if allowed; otherwise HTTP status + error message (404 or 409).
- */
-export function uploadAccessError(
+/** Returns a 404 payload when the upload id does not exist; otherwise null. */
+export function uploadNotFoundResponse(
   upload: UploadRecord | null,
-): UploadAccessError | null {
+): UploadNotFoundResponse | null {
   if (!upload) {
     return { status: 404, error: 'Upload not found' }
-  }
-
-  if (upload.status !== 'done') {
-    return {
-      status: 409,
-      error: `Upload is not ready (status: ${upload.status})`,
-    }
   }
 
   return null
@@ -64,6 +54,7 @@ export async function buildLogEntriesPage(
   upload: UploadRecord,
   query: EntriesQuery,
 ): Promise<LogEntriesResponse> {
+  // Page of rows + total match count (for "load more"); run in parallel since independent.
   const [entries, total] = await Promise.all([
     findByUploadId(uploadId, query.limit, query.offset, query.search),
     countByUploadId(uploadId, query.search),
