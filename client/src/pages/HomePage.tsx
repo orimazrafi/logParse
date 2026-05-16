@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { FileUpload } from '../components/FileUpload.tsx'
+import { FileUpload } from '../components/FileUpload/FileUpload.tsx'
 
 export function HomePage() {
   const navigate = useNavigate()

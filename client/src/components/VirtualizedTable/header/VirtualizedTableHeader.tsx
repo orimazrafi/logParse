@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { VirtualizedTableColumn } from './types.ts'
+import type { VirtualizedTableColumn } from '../types.ts'
 
 type Props<T> = {
   columns: VirtualizedTableColumn<T>[]

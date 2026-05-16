@@ -4,10 +4,17 @@ import {
   DEFAULT_OVERSCAN,
   DEFAULT_ROW_ESTIMATE,
 } from './constants.ts'
+import { VirtualizedTableBody } from './body/VirtualizedTableBody.tsx'
+import { VirtualizedTableHeader } from './header/VirtualizedTableHeader.tsx'
 import type { VirtualizedTableProps } from './types.ts'
-import { VirtualizedTableBody } from './VirtualizedTableBody.tsx'
-import { VirtualizedTableHeader } from './VirtualizedTableHeader.tsx'
 import './VirtualizedTable.css'
+
+function tableClassName(fillHeight: boolean, className?: string) {
+  const classes = ['virtual-table']
+  if (fillHeight) classes.push('virtual-table--fill')
+  if (className) classes.push(className)
+  return classes.join(' ')
+}
 
 export function VirtualizedTable<T>({
   columns,
@@ -28,13 +35,7 @@ export function VirtualizedTable<T>({
 
   return (
     <div
-      className={[
-        'virtual-table',
-        fillHeight && 'virtual-table--fill',
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      className={tableClassName(fillHeight, className)}
       role="table"
       style={gridStyle}
     >
@@ -56,3 +57,5 @@ export function VirtualizedTable<T>({
     </div>
   )
 }
+
+export type { VirtualizedTableColumn, VirtualizedTableProps } from './types.ts'

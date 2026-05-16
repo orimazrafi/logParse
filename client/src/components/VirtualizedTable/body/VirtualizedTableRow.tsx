@@ -1,6 +1,6 @@
 import type { VirtualItem } from '@tanstack/react-virtual'
 import type { CSSProperties } from 'react'
-import type { VirtualizedTableColumn } from './types.ts'
+import type { VirtualizedTableColumn } from '../types.ts'
 
 type Props<T> = {
   row: T

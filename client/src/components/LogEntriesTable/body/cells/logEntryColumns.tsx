@@ -1,5 +1,5 @@
 import type { LogEntry } from '../../../../api/types.ts'
-import type { VirtualizedTableColumn } from '../../../VirtualizedTable/index.ts'
+import type { VirtualizedTableColumn } from '../../../VirtualizedTable/types.ts'
 import { HighlightedMessage } from './HighlightedMessage.tsx'
 import { LogEntryLevelBadge } from './LogEntryLevelBadge.tsx'
 

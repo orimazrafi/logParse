@@ -1,8 +1,8 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
 import type { CSSProperties } from 'react'
 import { useRef } from 'react'
-import { useIntersectionLoadMore } from '../../hooks/useIntersectionLoadMore.ts'
-import type { VirtualizedTableColumn } from './types.ts'
+import { useIntersectionLoadMore } from '../../../hooks/useIntersectionLoadMore.ts'
+import type { VirtualizedTableColumn } from '../types.ts'
 import { VirtualizedTableRow } from './VirtualizedTableRow.tsx'
 import { VirtualizedTableSentinel } from './VirtualizedTableSentinel.tsx'
 
@@ -19,6 +19,12 @@ type Props<T> = {
   isLoadingMore: boolean
   onLoadMore?: () => void
   loadMoreRootMargin: string
+}
+
+function scrollClassName(fillHeight: boolean) {
+  return fillHeight
+    ? 'virtual-table-scroll virtual-table-scroll--fill'
+    : 'virtual-table-scroll'
 }
 
 export function VirtualizedTableBody<T>({
@@ -61,12 +67,7 @@ export function VirtualizedTableBody<T>({
   return (
     <div
       ref={scrollRef}
-      className={[
-        'virtual-table-scroll',
-        fillHeight && 'virtual-table-scroll--fill',
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      className={scrollClassName(fillHeight)}
       style={fillHeight ? undefined : { height }}
     >
       <div

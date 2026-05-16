@@ -1,8 +1,6 @@
 import type { LogEntry } from '../../../api/types.ts'
-import {
-  VirtualizedTable,
-  type VirtualizedTableColumn,
-} from '../../VirtualizedTable/index.ts'
+import { VirtualizedTable } from '../../VirtualizedTable/VirtualizedTable.tsx'
+import type { VirtualizedTableColumn } from '../../VirtualizedTable/types.ts'
 
 type Props = {
   columns: VirtualizedTableColumn<LogEntry>[]
