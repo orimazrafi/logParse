@@ -2,14 +2,11 @@
  * Multer disk storage: writes to UPLOAD_DIR as `{uuid}{ext}`.
  * Only `.log` / `.txt`; size limit from config.
  */
-import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import multer, { type FileFilterCallback } from 'multer'
 import type { Request } from 'express'
 import { ALLOWED_EXTENSIONS, MAX_FILE_SIZE, UPLOAD_DIR } from '../config.js'
-
-fs.mkdirSync(UPLOAD_DIR, { recursive: true })
 
 const storage = multer.diskStorage({
   /** Writes uploaded files under UPLOAD_DIR. */

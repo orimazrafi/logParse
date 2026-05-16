@@ -1,10 +1,10 @@
 /**
- * Stream a log file line-by-line, parse, and batch-insert into log_entries.
- * Uses a transaction-scoped PoolClient passed from ingestLogFile.
+ * Stream a log file, parse lines, batch-insert into log_entries inside one transaction.
  */
 import { createReadStream } from 'node:fs'
 import { createInterface } from 'node:readline'
 import type { PoolClient } from 'pg'
+import { pool } from '../db/pool.js'
 import { INGEST_BATCH_SIZE } from '../config.js'
 import { insertLogBatch } from '../repositories/logEntries.js'
 import { parseLogLine, type ParsedLogLine } from '../lib/parseLogLine.js'
@@ -14,7 +14,6 @@ type IngestState = {
   batch: ParsedLogLine[]
 }
 
-/** Opens a chunked readline stream over a log file (does not load whole file). */
 function openLineStream(filePath: string) {
   const input = createReadStream(filePath, {
     highWaterMark: 64 * 1024,
@@ -23,7 +22,6 @@ function openLineStream(filePath: string) {
   return createInterface({ input, crlfDelay: Infinity })
 }
 
-/** Inserts one batch; returns how many rows were written (0 when empty). */
 async function flushBatch(
   client: PoolClient,
   uploadId: string,
@@ -34,10 +32,6 @@ async function flushBatch(
   return batch.length
 }
 
-/**
- * Parses one raw line, appends to the pending batch, and flushes when full.
- * Returns updated line count and batch (empty after a flush).
- */
 async function processLine(
   line: string,
   state: IngestState,
@@ -59,8 +53,7 @@ async function processLine(
   }
 }
 
-/** Streams file lines, parses, and batch-inserts until EOF; returns total line count. */
-export async function ingestFile(
+async function ingestFile(
   client: PoolClient,
   uploadId: string,
   filePath: string,
@@ -74,4 +67,27 @@ export async function ingestFile(
 
   const trailing = await flushBatch(client, uploadId, state.batch)
   return state.lineCount + trailing
+}
+
+/**
+ * Streams filePath, inserts parsed lines into log_entries for uploadId.
+ * All batches commit together, or none do if parsing/insert fails.
+ */
+export async function ingestLogFile(
+  uploadId: string,
+  filePath: string,
+): Promise<number> {
+  const client = await pool.connect()
+
+  try {
+    await client.query('BEGIN')
+    const lineCount = await ingestFile(client, uploadId, filePath)
+    await client.query('COMMIT')
+    return lineCount
+  } catch (err) {
+    await client.query('ROLLBACK')
+    throw err
+  } finally {
+    client.release()
+  }
 }

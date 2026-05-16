@@ -5,6 +5,7 @@ import uploadsRouter from './routes/uploads.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import { checkDbConnection } from './db/pool.js'
 import { ensureSchema } from './db/schema.js'
+import { ensureUploadDir } from './lib/ensureUploadDir.js'
 
 const app = express()
 const PORT = Number(process.env.PORT) || 3001
@@ -29,6 +30,7 @@ app.use(errorHandler)
 /** Ensures schema, checks DB, then listens for HTTP requests. */
 async function start() {
   // Apply schema.sql before accepting traffic (idempotent CREATE/ALTER).
+  ensureUploadDir()
   await ensureSchema()
   await checkDbConnection()
 

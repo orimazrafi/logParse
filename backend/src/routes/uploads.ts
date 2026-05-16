@@ -9,13 +9,13 @@ import {
   buildLogEntriesPage,
   parseEntriesQuery,
   uploadNotFoundResponse,
-} from '../services/logEntriesPage.js'
+} from '../services/entries.js'
 import {
   markUploadFailed,
   missingFileError,
   processLogUpload,
   getFilename,
-} from '../services/processLogUpload.js'
+} from '../services/upload.js'
 import { getUploadById } from '../repositories/uploads.js'
 
 const router = Router()

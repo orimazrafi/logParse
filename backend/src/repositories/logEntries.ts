@@ -21,6 +21,23 @@ function mapRow(row: LogEntryRow): LogEntryDto {
   }
 }
 
+/**
+ * Appends one row to a multi-value INSERT: ($n, $n+1, $n+2, $n+3) placeholders + bound values.
+ * Placeholder indices follow whatever is already in params (1-based for Postgres).
+ */
+function appendInsertRow(
+  uploadId: string,
+  row: ParsedLogLine,
+  rowPlaceholders: string[],
+  params: unknown[],
+): void {
+  const start = params.length + 1
+  rowPlaceholders.push(
+    `($${start}, $${start + 1}, $${start + 2}, $${start + 3})`,
+  )
+  params.push(uploadId, row.time, row.level, row.message)
+}
+
 /** One multi-row INSERT per ingest batch (uses transaction client). */
 export async function insertLogBatch(
   client: PoolClient,
@@ -29,18 +46,15 @@ export async function insertLogBatch(
 ): Promise<void> {
   if (batch.length === 0) return
 
-  const values: string[] = []
+  const rowPlaceholders: string[] = []
   const params: unknown[] = []
 
-  for (let i = 0; i < batch.length; i++) {
-    const row = batch[i]
-    const base = i * 4 + 1
-    values.push(`($${base}, $${base + 1}, $${base + 2}, $${base + 3})`)
-    params.push(uploadId, row.time, row.level, row.message)
+  for (const row of batch) {
+    appendInsertRow(uploadId, row, rowPlaceholders, params)
   }
 
   await client.query(
-    `INSERT INTO log_entries (upload_id, time, level, message) VALUES ${values.join(', ')}`,
+    `INSERT INTO log_entries (upload_id, time, level, message) VALUES ${rowPlaceholders.join(', ')}`,
     params,
   )
 }

@@ -1,5 +1,5 @@
 /**
- * GET /api/uploads/:id/entries — query parsing, access checks, response assembly.
+ * GET /api/uploads/:id/entries — query parsing, 404 check, response assembly.
  */
 import {
   countByUploadId,
@@ -22,7 +22,6 @@ export type UploadNotFoundResponse = {
   error: string
 }
 
-/** Normalizes `limit`, `offset`, and optional `q` from Express query into EntriesQuery. */
 export function parseEntriesQuery(
   query: Record<string, unknown>,
 ): EntriesQuery {
@@ -37,7 +36,6 @@ export function parseEntriesQuery(
   return search ? { limit, offset, search } : { limit, offset }
 }
 
-/** Returns a 404 payload when the upload id does not exist; otherwise null. */
 export function uploadNotFoundResponse(
   upload: UploadRecord | null,
 ): UploadNotFoundResponse | null {
@@ -48,13 +46,11 @@ export function uploadNotFoundResponse(
   return null
 }
 
-/** Loads a page of log entries + total count and shapes the GET JSON response. */
 export async function buildLogEntriesPage(
   uploadId: string,
   upload: UploadRecord,
   query: EntriesQuery,
 ): Promise<LogEntriesResponse> {
-  // Page of rows + total match count (for "load more"); run in parallel since independent.
   const [entries, total] = await Promise.all([
     findByUploadId(uploadId, query.limit, query.offset, query.search),
     countByUploadId(uploadId, query.search),
