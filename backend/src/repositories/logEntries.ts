@@ -1,7 +1,7 @@
 /** SQL access for log_entries: batch insert, paginated fetch, message search. */
 import type { PoolClient, QueryResultRow } from 'pg'
 import { pool } from '../db/pool.js'
-import type { ParsedLogLine } from '../services/parseLogLine.js'
+import type { ParsedLogLine } from '../lib/parseLogLine.js'
 import type { LogEntryDto } from '../types/logEntry.js'
 
 type LogEntryRow = QueryResultRow & {

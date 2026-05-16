@@ -4,7 +4,7 @@
  */
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { hashFile } from './fileHash.js'
+import { hashFile } from '../lib/fileHash.js'
 import { ingestLogFile } from './ingestLogFile.js'
 import {
   completeUpload,

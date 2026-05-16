@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline'
 import type { PoolClient } from 'pg'
 import { INGEST_BATCH_SIZE } from '../config.js'
 import { insertLogBatch } from '../repositories/logEntries.js'
-import { parseLogLine, type ParsedLogLine } from './parseLogLine.js'
+import { parseLogLine, type ParsedLogLine } from '../lib/parseLogLine.js'
 
 type IngestState = {
   lineCount: number
