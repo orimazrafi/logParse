@@ -24,7 +24,7 @@ CREATE INDEX IF NOT EXISTS log_entries_upload_id_idx ON log_entries (upload_id);
 CREATE INDEX IF NOT EXISTS log_entries_time_idx ON log_entries (time);
 CREATE INDEX IF NOT EXISTS log_entries_upload_time_idx ON log_entries (upload_id, time);
 
+ALTER TABLE uploads ADD COLUMN IF NOT EXISTS content_hash TEXT;
+
 CREATE INDEX IF NOT EXISTS uploads_content_hash_idx ON uploads (content_hash)
   WHERE content_hash IS NOT NULL;
-
-ALTER TABLE uploads ADD COLUMN IF NOT EXISTS content_hash TEXT;

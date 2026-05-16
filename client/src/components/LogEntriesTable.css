@@ -17,8 +17,13 @@
 }
 
 .log-entries-status {
-  margin: 0;
+  margin: 8px 0 0;
   font-size: 0.9rem;
+}
+
+.log-entries-loading-more,
+.log-entries-end {
+  text-align: center;
 }
 
 .log-entries-error {
@@ -32,47 +37,64 @@
   }
 }
 
-.log-entries-table-wrap {
-  overflow-x: auto;
+.log-entries-grid {
   border: 1px solid var(--border);
   border-radius: 8px;
+  overflow: hidden;
 }
 
-.log-entries-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-}
-
-.log-entries-table th,
-.log-entries-table td {
+.log-entries-grid-header,
+.log-entries-grid-row {
+  display: grid;
+  grid-template-columns: 180px 100px 1fr;
+  gap: 12px;
+  align-items: start;
   padding: 10px 12px;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
 }
 
-.log-entries-table th {
+.log-entries-grid-header {
   background: var(--code-bg);
   color: var(--text-h);
   font-weight: 600;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--border);
 }
 
-.log-entries-table tbody tr:last-child td {
-  border-bottom: none;
+.log-entries-scroll {
+  overflow: auto;
 }
 
-.log-entries-table tbody tr:hover {
+.log-entries-scroll-inner {
+  position: relative;
+  width: 100%;
+}
+
+.log-entries-grid-row {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.log-entries-grid-row:hover {
   background: var(--accent-bg);
+}
+
+.log-entries-sentinel {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
 }
 
 .col-time {
   white-space: nowrap;
   font-family: var(--mono);
   font-size: 0.8rem;
-}
-
-.col-level {
-  width: 100px;
 }
 
 .col-message {
@@ -124,36 +146,4 @@
   .level-debug {
     color: #d1d5db;
   }
-}
-
-.log-entries-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 16px;
-}
-
-.log-entries-pagination button {
-  padding: 6px 14px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-
-.log-entries-pagination button:hover:not(:disabled) {
-  border-color: var(--accent-border);
-}
-
-.log-entries-pagination button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.log-entries-pagination span {
-  font-size: 0.9rem;
-  font-family: var(--mono);
 }
