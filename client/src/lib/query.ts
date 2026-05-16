@@ -63,20 +63,29 @@ export async function fetchLogEntriesPage(
   return ensureOk(res, data)
 }
 
+function invalidateUploadEntries(
+  client: QueryClient,
+  uploadId: string,
+): void {
+  void client.invalidateQueries({
+    queryKey: [...uploadKeys.all, uploadId],
+  })
+}
+
 /** React Query mutation for file upload; invalidates cache on success. */
 export function useUploadMutation(options?: {
   onSuccess?: (result: UploadResult) => void
 }) {
   const client = useQueryClient()
 
+  function handleUploadSuccess(result: UploadResult) {
+    invalidateUploadEntries(client, result.id)
+    options?.onSuccess?.(result)
+  }
+
   return useMutation({
     mutationFn: uploadLogFile,
-    onSuccess: (result) => {
-      void client.invalidateQueries({
-        queryKey: [...uploadKeys.all, result.id],
-      })
-      options?.onSuccess?.(result)
-    },
+    onSuccess: handleUploadSuccess,
   })
 }
 
@@ -87,16 +96,21 @@ export function useLogEntriesInfiniteQuery(
 ) {
   const searchKey = search?.trim() ?? ''
 
+  function fetchEntriesPage({ pageParam }: { pageParam: unknown }) {
+    return fetchLogEntriesPage(uploadId!, pageParam as number, searchKey)
+  }
+
+  function getNextEntriesPageParam(lastPage: LogEntriesPage) {
+    // Offset advances by rows returned; stop when we've reached total.
+    const nextOffset = lastPage.offset + lastPage.entries.length
+    return nextOffset < lastPage.total ? nextOffset : undefined
+  }
+
   return useInfiniteQuery({
     queryKey: uploadKeys.entries(uploadId ?? '', searchKey),
-    queryFn: ({ pageParam }) =>
-      fetchLogEntriesPage(uploadId!, pageParam as number, searchKey),
+    queryFn: fetchEntriesPage,
     initialPageParam: 0,
-    getNextPageParam: (lastPage) => {
-      // Offset advances by rows returned; stop when we've reached total.
-      const nextOffset = lastPage.offset + lastPage.entries.length
-      return nextOffset < lastPage.total ? nextOffset : undefined
-    },
+    getNextPageParam: getNextEntriesPageParam,
     enabled: Boolean(uploadId),
   })
 }

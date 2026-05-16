@@ -200,7 +200,7 @@ export function LogEntriesTable({ uploadId }: Props) {
   const sectionClassName = fullscreen
     ? `${styles.root} ${styles.fullscreen}`
     : styles.root
-
+console.log('entries', entries)
   return (
     <section className={sectionClassName}>
       <LogEntriesToolbar
