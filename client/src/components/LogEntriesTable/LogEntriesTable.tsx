@@ -1,7 +1,7 @@
 /**
  * Main log viewer: URL-backed search/fullscreen, infinite query, virtualized table.
  */
-import { useMemo } from 'react'
+import { useMemo, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   useDebouncedSearchParam,
@@ -53,13 +53,17 @@ function MessageSearch({
   onChange: (value: string) => void
   onClear: () => void
 }) {
+  function handleSearchInputChange(event: ChangeEvent<HTMLInputElement>) {
+    onChange(event.target.value)
+  }
+
   return (
     <label className={styles.search}>
       <span className={styles.visuallyHidden}>Search messages</span>
       <input
         type="search"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={handleSearchInputChange}
         placeholder="Search message text…"
         spellCheck={false}
       />
@@ -177,6 +181,19 @@ export function LogEntriesTable({ uploadId }: Props) {
     [data],
   )
 
+
+  function handleSearchClear() {
+    setSearchInput('')
+  }
+
+  function handleFullscreenToggle() {
+    setFullscreen(!fullscreen)
+  }
+
+  function handleLoadMore() {
+    void fetchNextPage()
+  }
+
   const firstPage = data?.pages[0]
   const total = firstPage?.total ?? 0
   const originalName = firstPage?.originalName ?? ''
@@ -193,9 +210,9 @@ export function LogEntriesTable({ uploadId }: Props) {
         searchQuery={searchQuery}
         searchInput={searchInput}
         onSearchChange={setSearchInput}
-        onSearchClear={() => setSearchInput('')}
+        onSearchClear={handleSearchClear}
         fullscreen={fullscreen}
-        onFullscreenToggle={() => setFullscreen(!fullscreen)}
+        onFullscreenToggle={handleFullscreenToggle}
       />
 
       <LogEntriesFeedback
@@ -214,7 +231,7 @@ export function LogEntriesTable({ uploadId }: Props) {
           fullscreen={fullscreen}
           hasMore={hasNextPage}
           isFetchingNextPage={isFetchingNextPage}
-          onLoadMore={() => void fetchNextPage()}
+          onLoadMore={handleLoadMore}
         />
       )}
     </section>

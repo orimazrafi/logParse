@@ -5,29 +5,41 @@ import { HighlightedMessage } from './HighlightedMessage.tsx'
 import styles from './logEntryCells.module.css'
 import { LogEntryLevelBadge } from './LogEntryLevelBadge.tsx'
 
+function formatLogEntryTime(entry: LogEntry): string {
+  return new Date(entry.time).toLocaleString()
+}
+
+function renderLogEntryLevel(entry: LogEntry) {
+  return <LogEntryLevelBadge level={entry.level} />
+}
+
 /** Column definitions for time, level badge, and searchable message. */
 export function buildLogEntryColumns(
   searchQuery: string,
 ): VirtualizedTableColumn<LogEntry>[] {
+  function renderLogEntryMessage(entry: LogEntry) {
+    return (
+      <HighlightedMessage message={entry.message} query={searchQuery} />
+    )
+  }
+
   return [
     {
       id: 'time',
       header: 'Time',
       className: styles.colTime,
-      cell: (entry) => new Date(entry.time).toLocaleString(),
+      cell: formatLogEntryTime,
     },
     {
       id: 'level',
       header: 'Level',
-      cell: (entry) => <LogEntryLevelBadge level={entry.level} />,
+      cell: renderLogEntryLevel,
     },
     {
       id: 'message',
       header: 'Message',
       className: styles.colMessage,
-      cell: (entry) => (
-        <HighlightedMessage message={entry.message} query={searchQuery} />
-      ),
+      cell: renderLogEntryMessage,
     },
   ]
 }

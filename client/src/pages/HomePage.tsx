@@ -6,9 +6,9 @@ import { FileUpload } from '../components/FileUpload/FileUpload.tsx'
 export function HomePage() {
   const navigate = useNavigate()
 
-  return (
-    <FileUpload
-      onUploadSuccess={(uploadId) => navigate(`/uploads/${uploadId}`)}
-    />
-  )
+  function handleUploadSuccess(uploadId: string) {
+    navigate(`/uploads/${uploadId}`)
+  }
+
+  return <FileUpload onUploadSuccess={handleUploadSuccess} />
 }

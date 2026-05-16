@@ -1,5 +1,5 @@
 /** Upload form: pick file, POST to API, show result or error. */
-import { useState } from 'react'
+import { useState, type ChangeEvent } from 'react'
 import {
   getUploadErrorMessage,
   useUploadMutation,
@@ -24,6 +24,10 @@ function FilePicker({
   selectedFile: File | null
   onFileChange: (file: File | null) => void
 }) {
+  function handleFileInputChange(event: ChangeEvent<HTMLInputElement>) {
+    onFileChange(event.target.files?.[0] ?? null)
+  }
+
   return (
     <>
       <label className={styles.label}>
@@ -32,7 +36,7 @@ function FilePicker({
           type="file"
           name="file"
           accept=".log,.txt,text/plain"
-          onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
+          onChange={handleFileInputChange}
         />
       </label>
       {selectedFile && (
@@ -102,8 +106,12 @@ function UploadError({ message }: { message: string }) {
 export function FileUpload({ onUploadSuccess }: Props) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
+  function handleUploadMutationSuccess(result: UploadResult) {
+    onUploadSuccess?.(result.id)
+  }
+
   const upload = useUploadMutation({
-    onSuccess: (result) => onUploadSuccess?.(result.id),
+    onSuccess: handleUploadMutationSuccess,
   })
 
   function handleFileChange(file: File | null) {

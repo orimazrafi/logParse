@@ -3,6 +3,10 @@ import { VirtualizedTable } from '../../VirtualizedTable/VirtualizedTable.tsx'
 import type { VirtualizedTableColumn } from '../../VirtualizedTable/types.ts'
 import styles from '../LogEntriesTable.module.css'
 
+function getLogEntryKey(entry: LogEntry): number {
+  return entry.id
+}
+
 type Props = {
   columns: VirtualizedTableColumn<LogEntry>[]
   entries: LogEntry[]
@@ -26,7 +30,7 @@ export function LogEntriesVirtualizedBody({
       <VirtualizedTable
         columns={columns}
         rows={entries}
-        getRowKey={(entry) => entry.id}
+        getRowKey={getLogEntryKey}
         gridTemplateColumns="180px 100px 1fr"
         fillHeight={fullscreen}
         hasMore={hasMore}
