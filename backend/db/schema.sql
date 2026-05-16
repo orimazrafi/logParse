@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS uploads (
+  id UUID PRIMARY KEY,
+  original_name TEXT NOT NULL,
+  stored_name TEXT NOT NULL,
+  storage_path TEXT NOT NULL,
+  byte_size BIGINT NOT NULL,
+  line_count INTEGER,
+  status TEXT NOT NULL DEFAULT 'processing',
+  error_message TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  completed_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS log_entries (
+  id BIGSERIAL PRIMARY KEY,
+  upload_id UUID NOT NULL REFERENCES uploads (id) ON DELETE CASCADE,
+  time TIMESTAMPTZ NOT NULL,
+  level TEXT NOT NULL,
+  message TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS log_entries_upload_id_idx ON log_entries (upload_id);
+CREATE INDEX IF NOT EXISTS log_entries_time_idx ON log_entries (time);

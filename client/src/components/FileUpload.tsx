@@ -7,6 +7,7 @@ type UploadResult = {
   storedName: string
   size: number
   mimetype: string
+  lineCount: number
 }
 
 type UploadState =
@@ -59,9 +60,6 @@ export function FileUpload() {
   return (
     <section className="file-upload">
       <h1>Upload log file</h1>
-      <p className="file-upload-hint">
-        Streams to disk on the server — large files are not loaded into memory.
-      </p>
 
       <label className="file-upload-label">
         <span className="file-upload-label-text">Choose file</span>
@@ -69,7 +67,7 @@ export function FileUpload() {
           ref={inputRef}
           type="file"
           name="file"
-          accept=".log,.txt,.gz,.json,.jsonl,text/plain"
+          accept=".log,.txt,text/plain"
           onChange={(e) => {
             const file = e.target.files?.[0] ?? null
             setSelectedFile(file)
@@ -105,6 +103,10 @@ export function FileUpload() {
             </li>
             <li>
               <strong>Size:</strong> {formatBytes(state.result.size)}
+            </li>
+            <li>
+              <strong>Lines:</strong>{' '}
+              {state.result.lineCount.toLocaleString()}
             </li>
           </ul>
         </div>

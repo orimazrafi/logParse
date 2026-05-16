@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: logparse
+      POSTGRES_PASSWORD: logparse
+      POSTGRES_DB: logparse
+    ports:
+      - '5433:5432'
+    volumes:
+      - logparse_pg:/var/lib/postgresql/data
+
+volumes:
+  logparse_pg:

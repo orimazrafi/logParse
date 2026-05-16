@@ -1,7 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import multer from 'multer'
+import multer, { type FileFilterCallback } from 'multer'
+import type { Request } from 'express'
 import { ALLOWED_EXTENSIONS, MAX_FILE_SIZE, UPLOAD_DIR } from '../config.js'
 
 fs.mkdirSync(UPLOAD_DIR, { recursive: true })
@@ -17,17 +18,29 @@ const storage = multer.diskStorage({
   },
 })
 
-function fileFilter(_req, file, cb) {
+function fileFilter(
+  _req: Request,
+  file: Express.Multer.File,
+  cb: FileFilterCallback,
+) {
   const ext = path.extname(file.originalname).toLowerCase()
-  if (ext && !ALLOWED_EXTENSIONS.has(ext)) {
-    cb(new Error(`File type not allowed. Allowed: ${[...ALLOWED_EXTENSIONS].join(', ')}`))
+  if (!ALLOWED_EXTENSIONS.has(ext)) {
+    cb(
+      new Error(
+        `File type not allowed. Allowed: ${[...ALLOWED_EXTENSIONS].join(', ')}`,
+      ),
+    )
     return
   }
   cb(null, true)
 }
 
-export const uploadMiddleware = multer({
+export const LOG_FILE_FIELD = 'file'
+
+const upload = multer({
   storage,
   fileFilter,
   limits: { fileSize: MAX_FILE_SIZE },
 })
+
+export const parseLogFileUpload = upload.single(LOG_FILE_FIELD)

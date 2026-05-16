@@ -10,9 +10,11 @@
     "dev": "concurrently -n client,api -c cyan,magenta \"npm run dev -w client\" \"npm run dev -w backend\"",
     "dev:client": "npm run dev -w client",
     "dev:backend": "npm run dev -w backend",
-    "build": "npm run build -w client",
+    "build": "npm run build -w backend && npm run build -w client",
     "lint": "npm run lint -w client",
-    "start": "npm run start -w backend"
+    "start": "npm run start -w backend",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

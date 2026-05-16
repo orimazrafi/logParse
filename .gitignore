@@ -12,7 +12,10 @@ dist
 dist-ssr
 client/dist
 backend/data
+backend/dist
 *.local
+.env
+backend/.env
 
 # Editor directories and files
 .vscode/*
