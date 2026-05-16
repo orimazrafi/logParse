@@ -37,60 +37,6 @@
   }
 }
 
-.log-entries-grid {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.log-entries-grid-header,
-.log-entries-grid-row {
-  display: grid;
-  grid-template-columns: 180px 100px 1fr;
-  gap: 12px;
-  align-items: start;
-  padding: 10px 12px;
-}
-
-.log-entries-grid-header {
-  background: var(--code-bg);
-  color: var(--text-h);
-  font-weight: 600;
-  font-size: 0.85rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.log-entries-scroll {
-  overflow: auto;
-}
-
-.log-entries-scroll-inner {
-  position: relative;
-  width: 100%;
-}
-
-.log-entries-grid-row {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  box-sizing: border-box;
-  font-size: 0.85rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.log-entries-grid-row:hover {
-  background: var(--accent-bg);
-}
-
-.log-entries-sentinel {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  pointer-events: none;
-}
-
 .col-time {
   white-space: nowrap;
   font-family: var(--mono);

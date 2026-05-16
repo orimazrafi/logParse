@@ -1,0 +1,52 @@
+.virtual-table {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.virtual-table-header,
+.virtual-table-row {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 12px;
+}
+
+.virtual-table-header {
+  background: var(--code-bg);
+  color: var(--text-h);
+  font-weight: 600;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.virtual-table-scroll {
+  overflow: auto;
+}
+
+.virtual-table-scroll-inner {
+  position: relative;
+  width: 100%;
+}
+
+.virtual-table-row {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.virtual-table-row:hover {
+  background: var(--accent-bg);
+}
+
+.virtual-table-sentinel {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
+}

@@ -1,0 +1,91 @@
+import {
+  QueryClient,
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query'
+import type { LogEntriesPage, UploadResult } from '../api/types.ts'
+import { ApiError, ensureOk, parseJson } from '../api/http.ts'
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      retry: 1,
+    },
+  },
+})
+
+export const uploadKeys = {
+  all: ['uploads'] as const,
+  entries: (uploadId: string) =>
+    [...uploadKeys.all, uploadId, 'entries'] as const,
+}
+
+export const LOG_ENTRIES_PAGE_SIZE = 100
+
+export async function uploadLogFile(file: File): Promise<UploadResult> {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  const res = await fetch('/api/uploads', {
+    method: 'POST',
+    body: formData,
+  })
+
+  const data = await parseJson<UploadResult & { error?: string }>(res)
+  return ensureOk(res, data)
+}
+
+export async function fetchLogEntriesPage(
+  uploadId: string,
+  offset: number,
+): Promise<LogEntriesPage> {
+  const params = new URLSearchParams({
+    limit: String(LOG_ENTRIES_PAGE_SIZE),
+    offset: String(offset),
+  })
+
+  const res = await fetch(
+    `/api/uploads/${uploadId}/entries?${params.toString()}`,
+  )
+
+  const data = await parseJson<LogEntriesPage & { error?: string }>(res)
+  return ensureOk(res, data)
+}
+
+export function useUploadMutation(options?: {
+  onSuccess?: (result: UploadResult) => void
+}) {
+  const client = useQueryClient()
+
+  return useMutation({
+    mutationFn: uploadLogFile,
+    onSuccess: (result) => {
+      void client.invalidateQueries({
+        queryKey: uploadKeys.entries(result.id),
+      })
+      options?.onSuccess?.(result)
+    },
+  })
+}
+
+export function useLogEntriesInfiniteQuery(uploadId: string | null) {
+  return useInfiniteQuery({
+    queryKey: uploadKeys.entries(uploadId ?? ''),
+    queryFn: ({ pageParam }) =>
+      fetchLogEntriesPage(uploadId!, pageParam as number),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => {
+      const nextOffset = lastPage.offset + lastPage.entries.length
+      return nextOffset < lastPage.total ? nextOffset : undefined
+    },
+    enabled: Boolean(uploadId),
+  })
+}
+
+export function getUploadErrorMessage(error: unknown): string {
+  if (error instanceof ApiError) return error.message
+  if (error instanceof Error) return error.message
+  return 'Network error'
+}

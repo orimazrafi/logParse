@@ -1,21 +1,9 @@
 import { useRef, useState } from 'react'
+import {
+  getUploadErrorMessage,
+  useUploadMutation,
+} from '../lib/query.ts'
 import './FileUpload.css'
-
-type UploadResult = {
-  id: string
-  originalName: string
-  storedName: string
-  size: number
-  mimetype: string
-  lineCount: number
-  reused?: boolean
-}
-
-type UploadState =
-  | { status: 'idle' }
-  | { status: 'uploading' }
-  | { status: 'success'; result: UploadResult }
-  | { status: 'error'; message: string }
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -30,39 +18,17 @@ type Props = {
 export function FileUpload({ onUploadSuccess }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const [state, setState] = useState<UploadState>({ status: 'idle' })
 
-  async function handleUpload() {
+  const upload = useUploadMutation({
+    onSuccess: (result) => onUploadSuccess?.(result.id),
+  })
+
+  function handleUpload() {
     if (!selectedFile) return
-
-    setState({ status: 'uploading' })
-
-    const formData = new FormData()
-    formData.append('file', selectedFile)
-
-    try {
-      const res = await fetch('/api/uploads', {
-        method: 'POST',
-        body: formData,
-      })
-
-      const data = await res.json()
-
-      if (!res.ok) {
-        setState({
-          status: 'error',
-          message: data.error ?? `Upload failed (${res.status})`,
-        })
-        return
-      }
-
-      const result = data as UploadResult
-      setState({ status: 'success', result })
-      onUploadSuccess?.(result.id)
-    } catch {
-      setState({ status: 'error', message: 'Network error during upload' })
-    }
+    upload.mutate(selectedFile)
   }
+
+  const result = upload.isSuccess ? upload.data : null
 
   return (
     <section className="file-upload">
@@ -76,9 +42,8 @@ export function FileUpload({ onUploadSuccess }: Props) {
           name="file"
           accept=".log,.txt,text/plain"
           onChange={(e) => {
-            const file = e.target.files?.[0] ?? null
-            setSelectedFile(file)
-            setState({ status: 'idle' })
+            setSelectedFile(e.target.files?.[0] ?? null)
+            upload.reset()
           }}
         />
       </label>
@@ -92,40 +57,39 @@ export function FileUpload({ onUploadSuccess }: Props) {
       <button
         type="button"
         className="file-upload-submit"
-        disabled={!selectedFile || state.status === 'uploading'}
+        disabled={!selectedFile || upload.isPending}
         onClick={handleUpload}
       >
-        {state.status === 'uploading' ? 'Uploading…' : 'Upload'}
+        {upload.isPending ? 'Uploading…' : 'Upload'}
       </button>
 
-      {state.status === 'success' && (
+      {result && (
         <div className="file-upload-result" role="status">
           <p>
-            {state.result.reused
+            {result.reused
               ? 'Same file as before — showing existing data from the database'
               : 'Uploaded successfully'}
           </p>
           <ul>
             <li>
-              <strong>ID:</strong> {state.result.id}
+              <strong>ID:</strong> {result.id}
             </li>
             <li>
-              <strong>Name:</strong> {state.result.originalName}
+              <strong>Name:</strong> {result.originalName}
             </li>
             <li>
-              <strong>Size:</strong> {formatBytes(state.result.size)}
+              <strong>Size:</strong> {formatBytes(result.size)}
             </li>
             <li>
-              <strong>Lines:</strong>{' '}
-              {state.result.lineCount.toLocaleString()}
+              <strong>Lines:</strong> {result.lineCount.toLocaleString()}
             </li>
           </ul>
         </div>
       )}
 
-      {state.status === 'error' && (
+      {upload.isError && (
         <p className="file-upload-error" role="alert">
-          {state.message}
+          {getUploadErrorMessage(upload.error)}
         </p>
       )}
     </section>

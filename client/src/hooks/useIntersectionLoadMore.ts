@@ -1,0 +1,46 @@
+import { useEffect, type RefObject } from 'react'
+
+type Options = {
+  rootRef: RefObject<HTMLElement | null>
+  targetRef: RefObject<HTMLElement | null>
+  enabled: boolean
+  isLoading: boolean
+  onLoadMore?: () => void
+  rootMargin?: string
+  /** Re-attach the observer when content changes (e.g. after new rows load). */
+  resetKey?: unknown
+}
+
+export function useIntersectionLoadMore({
+  rootRef,
+  targetRef,
+  enabled,
+  isLoading,
+  onLoadMore,
+  rootMargin = '240px',
+  resetKey,
+}: Options) {
+  useEffect(() => {
+    const root = rootRef.current
+    const target = targetRef.current
+    if (!root || !target || !enabled || isLoading || !onLoadMore) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) onLoadMore()
+      },
+      { root, rootMargin },
+    )
+
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [
+    rootRef,
+    targetRef,
+    enabled,
+    isLoading,
+    onLoadMore,
+    rootMargin,
+    resetKey,
+  ])
+}
