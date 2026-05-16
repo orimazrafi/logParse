@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS uploads (
   stored_name TEXT NOT NULL,
   storage_path TEXT NOT NULL,
   byte_size BIGINT NOT NULL,
+  content_hash TEXT,
   line_count INTEGER,
   status TEXT NOT NULL DEFAULT 'processing',
   error_message TEXT,
@@ -21,3 +22,9 @@ CREATE TABLE IF NOT EXISTS log_entries (
 
 CREATE INDEX IF NOT EXISTS log_entries_upload_id_idx ON log_entries (upload_id);
 CREATE INDEX IF NOT EXISTS log_entries_time_idx ON log_entries (time);
+CREATE INDEX IF NOT EXISTS log_entries_upload_time_idx ON log_entries (upload_id, time);
+
+CREATE INDEX IF NOT EXISTS uploads_content_hash_idx ON uploads (content_hash)
+  WHERE content_hash IS NOT NULL;
+
+ALTER TABLE uploads ADD COLUMN IF NOT EXISTS content_hash TEXT;

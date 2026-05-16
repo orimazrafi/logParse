@@ -4,6 +4,7 @@ export type ParsedLogLine = {
   message: string
 }
 
+// e.g. "2023-07-04 10:15:23 [INFO] User logged in"
 const LINE_RE = /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) \[(\w+)\] (.*)$/
 
 export function parseLogLine(line: string): ParsedLogLine | null {

@@ -1,0 +1,159 @@
+.log-entries {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+
+.log-entries-header h2 {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+  color: var(--text-h);
+}
+
+.log-entries-meta {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+}
+
+.log-entries-status {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.log-entries-error {
+  margin: 0;
+  color: #dc2626;
+}
+
+@media (prefers-color-scheme: dark) {
+  .log-entries-error {
+    color: #f87171;
+  }
+}
+
+.log-entries-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.log-entries-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.log-entries-table th,
+.log-entries-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.log-entries-table th {
+  background: var(--code-bg);
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.log-entries-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.log-entries-table tbody tr:hover {
+  background: var(--accent-bg);
+}
+
+.col-time {
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.col-level {
+  width: 100px;
+}
+
+.col-message {
+  word-break: break-word;
+}
+
+.level-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: var(--mono);
+}
+
+.level-info {
+  background: rgba(59, 130, 246, 0.15);
+  color: #2563eb;
+}
+
+.level-warning {
+  background: rgba(234, 179, 8, 0.2);
+  color: #ca8a04;
+}
+
+.level-error {
+  background: rgba(239, 68, 68, 0.15);
+  color: #dc2626;
+}
+
+.level-debug {
+  background: rgba(107, 114, 128, 0.15);
+  color: #6b7280;
+}
+
+@media (prefers-color-scheme: dark) {
+  .level-info {
+    color: #93c5fd;
+  }
+
+  .level-warning {
+    color: #fde047;
+  }
+
+  .level-error {
+    color: #fca5a5;
+  }
+
+  .level-debug {
+    color: #d1d5db;
+  }
+}
+
+.log-entries-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.log-entries-pagination button {
+  padding: 6px 14px;
+  border-radius: 5px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 2px solid transparent;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.log-entries-pagination button:hover:not(:disabled) {
+  border-color: var(--accent-border);
+}
+
+.log-entries-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.log-entries-pagination span {
+  font-size: 0.9rem;
+  font-family: var(--mono);
+}

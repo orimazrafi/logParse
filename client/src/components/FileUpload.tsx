@@ -8,6 +8,7 @@ type UploadResult = {
   size: number
   mimetype: string
   lineCount: number
+  reused?: boolean
 }
 
 type UploadState =
@@ -22,7 +23,11 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-export function FileUpload() {
+type Props = {
+  onUploadSuccess?: (uploadId: string) => void
+}
+
+export function FileUpload({ onUploadSuccess }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [state, setState] = useState<UploadState>({ status: 'idle' })
@@ -51,7 +56,9 @@ export function FileUpload() {
         return
       }
 
-      setState({ status: 'success', result: data as UploadResult })
+      const result = data as UploadResult
+      setState({ status: 'success', result })
+      onUploadSuccess?.(result.id)
     } catch {
       setState({ status: 'error', message: 'Network error during upload' })
     }
@@ -93,7 +100,11 @@ export function FileUpload() {
 
       {state.status === 'success' && (
         <div className="file-upload-result" role="status">
-          <p>Uploaded successfully</p>
+          <p>
+            {state.result.reused
+              ? 'Same file as before — showing existing data from the database'
+              : 'Uploaded successfully'}
+          </p>
           <ul>
             <li>
               <strong>ID:</strong> {state.result.id}
