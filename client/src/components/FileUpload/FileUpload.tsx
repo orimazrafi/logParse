@@ -1,3 +1,4 @@
+/** Upload form: picks a file, POSTs to API, navigates on success via callback. */
 import { useState } from 'react'
 import {
   getUploadErrorMessage,

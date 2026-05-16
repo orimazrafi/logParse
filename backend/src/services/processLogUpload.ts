@@ -1,3 +1,7 @@
+/**
+ * POST /api/uploads workflow: validate file, SHA-256 dedupe, ingest new files.
+ * Returns HTTP status + JSON body; does not touch Express req/res.
+ */
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { hashFile } from './fileHash.js'
@@ -21,6 +25,7 @@ export type UploadResult = {
   body: UploadResponse
 }
 
+/** Multer stores files as `{uuid}.log`; DB primary key is that uuid. */
 export function uploadIdFromFile(file: Express.Multer.File): string {
   return path.parse(file.filename).name
 }
@@ -99,6 +104,7 @@ export async function processLogUpload(
   const existing = await findDoneUploadByContentHash(contentHash)
 
   if (existing) {
+    // Duplicate content: drop the just-uploaded disk file, point client at existing upload.
     await fs.unlink(file.path).catch(() => {})
     return { status: 200, body: toReusedResponse(existing, file) }
   }

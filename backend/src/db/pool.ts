@@ -1,3 +1,4 @@
+/** Shared Postgres connection pool. */
 import pg from 'pg'
 import { DATABASE_URL } from '../config.js'
 

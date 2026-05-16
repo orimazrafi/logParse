@@ -1,3 +1,4 @@
+/** Scrollport + @tanstack/react-virtual rows + load-more sentinel. */
 import { useVirtualizer } from '@tanstack/react-virtual'
 import type { CSSProperties } from 'react'
 import { useRef } from 'react'

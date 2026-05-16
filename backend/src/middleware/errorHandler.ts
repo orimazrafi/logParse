@@ -1,3 +1,4 @@
+/** Maps Multer and generic errors to JSON { error } responses. */
 import type { ErrorRequestHandler } from 'express'
 import multer from 'multer'
 

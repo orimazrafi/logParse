@@ -1,3 +1,6 @@
+/**
+ * GET /api/uploads/:id/entries — query parsing, access checks, response assembly.
+ */
 import {
   countByUploadId,
   findByUploadId,
@@ -33,6 +36,7 @@ export function parseEntriesQuery(
   return search ? { limit, offset, search } : { limit, offset }
 }
 
+/** null = allowed; otherwise status + message for the route to send. */
 export function uploadAccessError(
   upload: UploadRecord | null,
 ): UploadAccessError | null {

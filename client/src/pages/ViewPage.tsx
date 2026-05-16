@@ -1,3 +1,4 @@
+/** Log viewer route; validates uploadId before mounting the table. */
 import { Link, useParams } from 'react-router-dom'
 import { LogEntriesTable } from '../components/LogEntriesTable/LogEntriesTable.tsx'
 import styles from './ViewPage.module.css'

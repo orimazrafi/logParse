@@ -1,3 +1,8 @@
+/**
+ * Upload API routes. Handlers stay thin; business logic lives in services/.
+ * POST /  — upload + ingest (or dedupe by content hash)
+ * GET /:uploadId/entries — paginated log lines, optional ?q= message search
+ */
 import { Router } from 'express'
 import { LOG_FILE_FIELD, parseLogFileUpload } from '../middleware/upload.js'
 import {
@@ -15,6 +20,7 @@ import { getUploadById } from '../repositories/uploads.js'
 
 const router = Router()
 
+/** Paginated entries for a completed upload. */
 router.get('/:uploadId/entries', async (req, res, next) => {
   try {
     const upload = await getUploadById(req.params.uploadId)
@@ -37,6 +43,7 @@ router.get('/:uploadId/entries', async (req, res, next) => {
   }
 })
 
+/** Multipart upload → disk → hash → ingest or reuse existing rows. */
 router.post('/', parseLogFileUpload, async (req, res, next) => {
   const uploadId = req.file ? uploadIdFromFile(req.file) : null
 
@@ -50,6 +57,7 @@ router.post('/', parseLogFileUpload, async (req, res, next) => {
     const result = await processLogUpload(req.file!)
     res.status(result.status).json(result.body)
   } catch (err) {
+    // Upload row may exist in "processing" if ingest failed mid-flight.
     if (uploadId) await markUploadFailed(uploadId, err)
     next(err)
   }

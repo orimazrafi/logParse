@@ -1,3 +1,7 @@
+/**
+ * Syncs message search and fullscreen mode with URL query params (?q=, ?fullscreen=1).
+ * Search input is debounced so the address bar updates after typing pauses.
+ */
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
@@ -9,6 +13,7 @@ export function useDebouncedSearchParam() {
   const searchFromUrl = searchParams.get(SEARCH_PARAM) ?? ''
   const [searchInput, setSearchInput] = useState(searchFromUrl)
 
+  // Back/forward navigation: keep the input in sync with the URL.
   useEffect(() => {
     setSearchInput(searchFromUrl)
   }, [searchFromUrl])

@@ -1,3 +1,4 @@
+/** Shell with site header; child routes render in <Outlet />. */
 import { Link, Outlet } from 'react-router-dom'
 import styles from './AppLayout.module.css'
 

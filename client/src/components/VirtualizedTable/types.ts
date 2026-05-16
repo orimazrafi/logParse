@@ -1,3 +1,4 @@
+/** Column config for VirtualizedTable (header + cell renderer per row). */
 import type { ReactNode } from 'react'
 
 export type VirtualizedTableColumn<T> = {

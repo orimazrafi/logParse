@@ -1,3 +1,4 @@
+/** Expected line shape: `YYYY-MM-DD HH:mm:ss [LEVEL] message` */
 export type ParsedLogLine = {
   time: Date
   level: string

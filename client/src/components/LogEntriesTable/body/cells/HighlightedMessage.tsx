@@ -1,3 +1,4 @@
+/** Wraps search term matches in <mark> for the message column. */
 import type { ReactNode } from 'react'
 import styles from './logEntryCells.module.css'
 

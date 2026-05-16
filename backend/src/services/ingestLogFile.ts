@@ -1,3 +1,4 @@
+/** Wraps ingestFile in a single DB transaction (all batches or none). */
 import { pool } from '../db/pool.js'
 import { ingestFile } from './ingestPipeline.js'
 

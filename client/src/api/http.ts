@@ -1,3 +1,4 @@
+/** Thrown when fetch returns non-OK; carries server message and status. */
 export class ApiError extends Error {
   status: number
 

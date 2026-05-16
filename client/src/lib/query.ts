@@ -1,3 +1,6 @@
+/**
+ * React Query setup, API fetchers, and hooks for uploads + infinite log entries.
+ */
 import {
   QueryClient,
   useInfiniteQuery,
@@ -16,6 +19,7 @@ export const queryClient = new QueryClient({
   },
 })
 
+/** Cache keys: separate entry lists per upload and search string (?q=). */
 export const uploadKeys = {
   all: ['uploads'] as const,
   entries: (uploadId: string, search = '') =>
@@ -85,6 +89,7 @@ export function useLogEntriesInfiniteQuery(
       fetchLogEntriesPage(uploadId!, pageParam as number, searchKey),
     initialPageParam: 0,
     getNextPageParam: (lastPage) => {
+      // Offset advances by rows returned; stop when we've reached total.
       const nextOffset = lastPage.offset + lastPage.entries.length
       return nextOffset < lastPage.total ? nextOffset : undefined
     },

@@ -1,3 +1,4 @@
+/** Central env-backed settings for uploads, Postgres, and ingest batching. */
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 

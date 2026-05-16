@@ -1,3 +1,7 @@
+/**
+ * Multer disk storage: writes to UPLOAD_DIR as `{uuid}{ext}`.
+ * Only `.log` / `.txt`; size limit from config.
+ */
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -13,7 +17,7 @@ const storage = multer.diskStorage({
   },
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase()
-    const id = crypto.randomUUID()
+    const id = crypto.randomUUID() // becomes uploads.id and log_entries.upload_id
     cb(null, `${id}${ext}`)
   },
 })

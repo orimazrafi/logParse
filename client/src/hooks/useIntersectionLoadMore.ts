@@ -1,3 +1,7 @@
+/**
+ * Infinite scroll: fires onLoadMore when a sentinel enters the scroll container.
+ * rootMargin prefetches the next page before the user hits the absolute bottom.
+ */
 import { useEffect, type RefObject } from 'react'
 
 type Options = {

@@ -1,3 +1,4 @@
+/** Invisible target at the end of the list; intersecting triggers fetchNextPage. */
 import type { Ref } from 'react'
 import styles from '../VirtualizedTable.module.css'
 

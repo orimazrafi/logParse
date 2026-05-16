@@ -1,3 +1,4 @@
+/** SQL access for uploads metadata and lifecycle (processing → done | failed). */
 import { pool } from '../db/pool.js'
 
 export type CreateUploadInput = {
@@ -85,6 +86,7 @@ export async function getUploadById(
   return mapUploadRecord(row)
 }
 
+/** Used to skip re-ingest when the same file bytes were uploaded before. */
 export async function findDoneUploadByContentHash(
   contentHash: string,
 ): Promise<DoneUploadByHash | null> {

@@ -1,3 +1,6 @@
+/**
+ * Main log viewer: URL-backed search/fullscreen, infinite query, virtualized table.
+ */
 import { useMemo } from 'react'
 import {
   useDebouncedSearchParam,
@@ -33,6 +36,7 @@ export function LogEntriesTable({ uploadId }: Props) {
     [searchQuery],
   )
 
+  // Flatten all loaded pages into one array for the virtualizer.
   const entries = useMemo(
     () => data?.pages.flatMap((page) => page.entries) ?? [],
     [data],

@@ -1,3 +1,6 @@
+/**
+ * Generic virtualized grid table with optional infinite scroll (sentinel + observer).
+ */
 import {
   DEFAULT_HEIGHT,
   DEFAULT_LOAD_MARGIN,

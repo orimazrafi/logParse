@@ -1,3 +1,4 @@
+/** SHA-256 of file bytes (streamed) for content-hash deduplication. */
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 

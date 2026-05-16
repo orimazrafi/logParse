@@ -1,3 +1,4 @@
+/** Express API entry: health check, upload routes, global error handler. */
 import cors from 'cors'
 import express from 'express'
 import uploadsRouter from './routes/uploads.js'
@@ -25,6 +26,7 @@ app.use('/api/uploads', uploadsRouter)
 app.use(errorHandler)
 
 async function start() {
+  // Apply schema.sql before accepting traffic (idempotent CREATE/ALTER).
   await ensureSchema()
   await checkDbConnection()
 

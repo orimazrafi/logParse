@@ -1,3 +1,4 @@
+/** SQL access for log_entries: batch insert, paginated fetch, message search. */
 import type { PoolClient, QueryResultRow } from 'pg'
 import { pool } from '../db/pool.js'
 import type { ParsedLogLine } from '../services/parseLogLine.js'
@@ -19,6 +20,7 @@ function mapRow(row: LogEntryRow): LogEntryDto {
   }
 }
 
+/** One multi-row INSERT per ingest batch (uses transaction client). */
 export async function insertLogBatch(
   client: PoolClient,
   uploadId: string,
@@ -50,6 +52,7 @@ function normalizeSearch(search: string | undefined): string | undefined {
   return trimmed.slice(0, MAX_SEARCH_LENGTH)
 }
 
+/** Appends `AND message ILIKE $n` when ?q= is present; caps search length. */
 function messageFilterClause(
   search: string | undefined,
   params: unknown[],

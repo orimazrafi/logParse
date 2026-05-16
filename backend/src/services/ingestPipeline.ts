@@ -1,3 +1,7 @@
+/**
+ * Stream a log file line-by-line, parse, and batch-insert into log_entries.
+ * Uses a transaction-scoped PoolClient passed from ingestLogFile.
+ */
 import { createReadStream } from 'node:fs'
 import { createInterface } from 'node:readline'
 import type { PoolClient } from 'pg'
@@ -6,6 +10,7 @@ import { insertLogBatch } from '../repositories/logEntries.js'
 import { parseLogLine, type ParsedLogLine } from './parseLogLine.js'
 
 function openLineStream(filePath: string) {
+  // Read in chunks — never load the whole file into memory.
   const input = createReadStream(filePath, {
     highWaterMark: 64 * 1024,
   })
