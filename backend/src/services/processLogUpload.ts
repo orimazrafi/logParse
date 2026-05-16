@@ -25,17 +25,16 @@ export type UploadResult = {
   body: UploadResponse
 }
 
-/** Multer stores files as `{uuid}.log`; DB primary key is that uuid. */
-export function uploadIdFromFile(file: Express.Multer.File): string {
+export function getFilename(file: Express.Multer.File): string {
   return path.parse(file.filename).name
 }
 
 export function missingFileError(
   file: Express.Multer.File | undefined,
-  uploadId: string | null,
+  fileName: string | null,
   fieldName: string,
 ): UploadInputError | null {
-  if (!file || !uploadId) {
+  if (!file || !fileName) {
     return {
       status: 400,
       error: `No file provided. Use form field name "${fieldName}".`,
@@ -61,12 +60,12 @@ function toReusedResponse(
 }
 
 function toNewResponse(
-  uploadId: string,
+  fileName: string,
   file: Express.Multer.File,
   lineCount: number,
 ): UploadResponse {
   return {
-    id: uploadId,
+    id: fileName,
     originalName: file.originalname,
     storedName: file.filename,
     size: file.size,
@@ -77,12 +76,12 @@ function toNewResponse(
 }
 
 async function ingestNewUpload(
-  uploadId: string,
+  fileName: string,
   file: Express.Multer.File,
   contentHash: string,
 ): Promise<UploadResponse> {
   await createUpload({
-    id: uploadId,
+    id: fileName,
     originalName: file.originalname,
     storedName: file.filename,
     storagePath: file.path,
@@ -90,33 +89,33 @@ async function ingestNewUpload(
     contentHash,
   })
 
-  const lineCount = await ingestLogFile(uploadId, file.path)
-  await completeUpload(uploadId, lineCount)
+  const lineCount = await ingestLogFile(fileName, file.path)
+  await completeUpload(fileName, lineCount)
 
-  return toNewResponse(uploadId, file, lineCount)
+  return toNewResponse(fileName, file, lineCount)
 }
 
 export async function processLogUpload(
   file: Express.Multer.File,
 ): Promise<UploadResult> {
-  const uploadId = uploadIdFromFile(file)
+  const fileName = getFilename(file)
   const contentHash = await hashFile(file.path)
-  const existing = await findDoneUploadByContentHash(contentHash)
+  const isExisting = await findDoneUploadByContentHash(contentHash)
 
-  if (existing) {
+  if (isExisting) {
     // Duplicate content: drop the just-uploaded disk file, point client at existing upload.
     await fs.unlink(file.path).catch(() => {})
-    return { status: 200, body: toReusedResponse(existing, file) }
+    return { status: 200, body: toReusedResponse(isExisting, file) }
   }
 
-  const body = await ingestNewUpload(uploadId, file, contentHash)
+  const body = await ingestNewUpload(fileName, file, contentHash)
   return { status: 201, body }
 }
 
 export async function markUploadFailed(
-  uploadId: string,
+  fileName: string,
   err: unknown,
 ): Promise<void> {
   const message = err instanceof Error ? err.message : 'Ingest failed'
-  await failUpload(uploadId, message).catch(() => {})
+  await failUpload(fileName, message).catch(() => {})
 }

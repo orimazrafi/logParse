@@ -14,7 +14,7 @@ import {
   markUploadFailed,
   missingFileError,
   processLogUpload,
-  uploadIdFromFile,
+  getFilename,
 } from '../services/processLogUpload.js'
 import { getUploadById } from '../repositories/uploads.js'
 
@@ -45,10 +45,10 @@ router.get('/:uploadId/entries', async (req, res, next) => {
 
 /** Multipart upload → disk → hash → ingest or reuse existing rows. */
 router.post('/', parseLogFileUpload, async (req, res, next) => {
-  const uploadId = req.file ? uploadIdFromFile(req.file) : null
+  const fileName = req.file ? getFilename(req.file) : null
 
   try {
-    const inputError = missingFileError(req.file, uploadId, LOG_FILE_FIELD)
+    const inputError = missingFileError(req.file, fileName, LOG_FILE_FIELD)
     if (inputError) {
       res.status(inputError.status).json({ error: inputError.error })
       return
@@ -58,7 +58,7 @@ router.post('/', parseLogFileUpload, async (req, res, next) => {
     res.status(result.status).json(result.body)
   } catch (err) {
     // Upload row may exist in "processing" if ingest failed mid-flight.
-    if (uploadId) await markUploadFailed(uploadId, err)
+    if (fileName) await markUploadFailed(fileName, err)
     next(err)
   }
 })
