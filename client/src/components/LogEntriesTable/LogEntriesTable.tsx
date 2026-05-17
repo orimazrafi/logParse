@@ -8,9 +8,9 @@ import {
   useFullscreenParam,
 } from '../../hooks/useDebouncedSearchParam.ts'
 import { useLogEntriesInfiniteQuery } from '../../lib/query.ts'
-import { LogEntriesVirtualizedBody } from './body/LogEntriesVirtualizedBody.tsx'
-import { buildLogEntryColumns } from './body/cells/logEntryColumns.tsx'
-import { LogEntriesFeedback } from './feedback/LogEntriesFeedback.tsx'
+import { LogEntriesVirtualizedBody } from './LogEntriesVirtualizedBody.tsx'
+import { buildLogEntryColumns } from './logEntryColumns.tsx'
+import { LogEntriesFeedback } from './LogEntriesFeedback.tsx'
 import styles from './LogEntriesTable.module.css'
 
 type Props = {
@@ -200,7 +200,6 @@ export function LogEntriesTable({ uploadId }: Props) {
   const sectionClassName = fullscreen
     ? `${styles.root} ${styles.fullscreen}`
     : styles.root
-console.log('entries', entries)
   return (
     <section className={sectionClassName}>
       <LogEntriesToolbar

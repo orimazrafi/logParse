@@ -1,6 +1,6 @@
 /** Column definitions for the log entries virtual table. */
-import type { LogEntry } from '../../../../api/types.ts'
-import type { VirtualizedTableColumn } from '../../../VirtualizedTable/types.ts'
+import type { LogEntry } from '../../api/types.ts'
+import type { VirtualizedTableColumn } from '../VirtualizedTable/types.ts'
 import { HighlightedMessage } from './HighlightedMessage.tsx'
 import styles from './logEntryCells.module.css'
 import { LogEntryLevelBadge } from './LogEntryLevelBadge.tsx'

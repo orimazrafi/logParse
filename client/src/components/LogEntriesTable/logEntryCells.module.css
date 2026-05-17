@@ -5,7 +5,9 @@
 }
 
 .colMessage {
-  word-break: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .searchHighlight {

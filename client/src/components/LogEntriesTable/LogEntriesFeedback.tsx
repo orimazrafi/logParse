@@ -1,5 +1,5 @@
-import { getUploadErrorMessage } from '../../../lib/query.ts'
-import styles from '../LogEntriesTable.module.css'
+import { getUploadErrorMessage } from '../../lib/query.ts'
+import styles from './LogEntriesTable.module.css'
 
 type Props = {
   isLoading: boolean

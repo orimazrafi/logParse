@@ -1,7 +1,7 @@
-import type { LogEntry } from '../../../api/types.ts'
-import { VirtualizedTable } from '../../VirtualizedTable/VirtualizedTable.tsx'
-import type { VirtualizedTableColumn } from '../../VirtualizedTable/types.ts'
-import styles from '../LogEntriesTable.module.css'
+import type { LogEntry } from '../../api/types.ts'
+import { VirtualizedTable } from '../VirtualizedTable/VirtualizedTable.tsx'
+import type { VirtualizedTableColumn } from '../VirtualizedTable/types.ts'
+import styles from './LogEntriesTable.module.css'
 
 function getLogEntryKey(entry: LogEntry): number {
   return entry.id
