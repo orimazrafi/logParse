@@ -1,22 +1,20 @@
 import type { VirtualItem } from '@tanstack/react-virtual'
-import type { CSSProperties } from 'react'
-import type { VirtualizedTableColumn } from '../types.ts'
-import styles from '../VirtualizedTable.module.css'
+import { memo, type CSSProperties, type ReactNode } from 'react'
+import styles from './VirtualizedTable.module.css'
 
 type Props<T> = {
-  row: T
-  columns: VirtualizedTableColumn<T>[]
+  item: T
   virtualRow: VirtualItem
   gridStyle: CSSProperties
+  renderRow: (item: T) => ReactNode
   measureRef: (element: Element | null) => void
 }
 
-/** One absolutely positioned virtual row with grid cells. */
-export function VirtualizedTableRow<T>({
-  row,
-  columns,
+function VirtualizedTableRowInner<T>({
+  item,
   virtualRow,
   gridStyle,
+  renderRow,
   measureRef,
 }: Props<T>) {
   return (
@@ -30,11 +28,11 @@ export function VirtualizedTableRow<T>({
         transform: `translateY(${virtualRow.start}px)`,
       }}
     >
-      {columns.map((column) => (
-        <div key={column.id} className={column.className} role="cell">
-          {column.cell(row)}
-        </div>
-      ))}
+      {renderRow(item)}
     </div>
   )
 }
+
+export const VirtualizedTableRow = memo(
+  VirtualizedTableRowInner,
+) as typeof VirtualizedTableRowInner

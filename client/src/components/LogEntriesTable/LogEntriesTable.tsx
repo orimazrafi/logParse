@@ -9,7 +9,6 @@ import {
 } from '../../hooks/useDebouncedSearchParam.ts'
 import { useLogEntriesInfiniteQuery } from '../../lib/query.ts'
 import { LogEntriesVirtualizedBody } from './LogEntriesVirtualizedBody.tsx'
-import { buildLogEntryColumns } from './logEntryColumns.tsx'
 import { LogEntriesFeedback } from './LogEntriesFeedback.tsx'
 import styles from './LogEntriesTable.module.css'
 
@@ -171,11 +170,6 @@ export function LogEntriesTable({ uploadId }: Props) {
     error,
   } = useLogEntriesInfiniteQuery(uploadId, searchQuery)
 
-  const columns = useMemo(
-    () => buildLogEntryColumns(searchQuery),
-    [searchQuery],
-  )
-
   const entries = useMemo(
     () => data?.pages.flatMap((page) => page.entries) ?? [],
     [data],
@@ -225,8 +219,8 @@ export function LogEntriesTable({ uploadId }: Props) {
 
       {entries.length > 0 && (
         <LogEntriesVirtualizedBody
-          columns={columns}
           entries={entries}
+          searchQuery={searchQuery}
           fullscreen={fullscreen}
           hasMore={hasNextPage}
           isFetchingNextPage={isFetchingNextPage}

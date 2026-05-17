@@ -1,6 +1,11 @@
+import { useCallback } from 'react'
 import type { LogEntry } from '../../api/types.ts'
-import { VirtualizedTable } from '../VirtualizedTable/VirtualizedTable.tsx'
-import type { VirtualizedTableColumn } from '../VirtualizedTable/types.ts'
+import {
+  VirtualizedTable,
+  type VirtualizedTableColumn,
+} from '../ui/VirtualizedTable/VirtualizedTable.tsx'
+import { LOG_ENTRY_TABLE_COLUMNS } from './logEntryColumns.tsx'
+import { renderLogEntryRow } from './logEntryRow.tsx'
 import styles from './LogEntriesTable.module.css'
 
 function getLogEntryKey(entry: LogEntry): number {
@@ -8,8 +13,8 @@ function getLogEntryKey(entry: LogEntry): number {
 }
 
 type Props = {
-  columns: VirtualizedTableColumn<LogEntry>[]
   entries: LogEntry[]
+  searchQuery: string
   fullscreen: boolean
   hasMore: boolean
   isFetchingNextPage: boolean
@@ -18,19 +23,27 @@ type Props = {
 
 /** Virtualized log table with infinite scroll and end-of-log status. */
 export function LogEntriesVirtualizedBody({
-  columns,
   entries,
+  searchQuery,
   fullscreen,
   hasMore,
   isFetchingNextPage,
   onLoadMore,
 }: Props) {
+  const columns: VirtualizedTableColumn[] = LOG_ENTRY_TABLE_COLUMNS
+
+  const renderRow = useCallback(
+    (entry: LogEntry) => renderLogEntryRow(entry, searchQuery),
+    [searchQuery],
+  )
+
   return (
     <div className={styles.tableWrap}>
       <VirtualizedTable
+        items={entries}
+        getItemKey={getLogEntryKey}
+        renderRow={renderRow}
         columns={columns}
-        rows={entries}
-        getRowKey={getLogEntryKey}
         gridTemplateColumns="180px 100px 1fr"
         fillHeight={fullscreen}
         hasMore={hasMore}

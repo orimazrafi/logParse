@@ -7,8 +7,8 @@ import {
   DEFAULT_OVERSCAN,
   DEFAULT_ROW_ESTIMATE,
 } from './constants.ts'
-import { VirtualizedTableBody } from './body/VirtualizedTableBody.tsx'
-import { VirtualizedTableHeader } from './header/VirtualizedTableHeader.tsx'
+import { VirtualizedTableBody } from './VirtualizedTableBody.tsx'
+import { VirtualizedTableHeader } from './VirtualizedTableHeader.tsx'
 import type { VirtualizedTableProps } from './types.ts'
 import styles from './VirtualizedTable.module.css'
 
@@ -23,11 +23,12 @@ function tableClassName(
   return classes.join(' ')
 }
 
-/** Generic virtualized table with header, body, and optional infinite scroll. */
+/** Generic virtualized table: items + renderRow; no domain-specific cell logic. */
 export function VirtualizedTable<T>({
+  items,
+  getItemKey,
+  renderRow,
   columns,
-  rows,
-  getRowKey,
   gridTemplateColumns,
   height = DEFAULT_HEIGHT,
   fillHeight = false,
@@ -49,9 +50,9 @@ export function VirtualizedTable<T>({
     >
       <VirtualizedTableHeader columns={columns} gridStyle={gridStyle} />
       <VirtualizedTableBody
-        columns={columns}
-        rows={rows}
-        getRowKey={getRowKey}
+        items={items}
+        getItemKey={getItemKey}
+        renderRow={renderRow}
         gridStyle={gridStyle}
         height={height}
         fillHeight={fillHeight}

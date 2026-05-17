@@ -1,6 +1,6 @@
-/** Invisible target at the end of the list; intersecting triggers fetchNextPage. */
+/** Invisible target at the end of the list; intersecting triggers load more. */
 import type { Ref } from 'react'
-import styles from '../VirtualizedTable.module.css'
+import styles from './VirtualizedTable.module.css'
 
 type Props = {
   sentinelRef: Ref<HTMLDivElement>

@@ -1,17 +1,16 @@
 /** Scrollport + @tanstack/react-virtual rows + load-more sentinel. */
 import { useVirtualizer } from '@tanstack/react-virtual'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useRef } from 'react'
 import { useIntersectionLoadMore } from '../../../hooks/useIntersectionLoadMore.ts'
-import type { VirtualizedTableColumn } from '../types.ts'
-import styles from '../VirtualizedTable.module.css'
+import styles from './VirtualizedTable.module.css'
 import { VirtualizedTableRow } from './VirtualizedTableRow.tsx'
 import { VirtualizedTableSentinel } from './VirtualizedTableSentinel.tsx'
 
 type Props<T> = {
-  columns: VirtualizedTableColumn<T>[]
-  rows: T[]
-  getRowKey: (row: T) => string | number
+  items: T[]
+  getItemKey: (item: T) => string | number
+  renderRow: (item: T) => ReactNode
   gridStyle: CSSProperties
   height: number
   fillHeight: boolean
@@ -32,9 +31,9 @@ function scrollClassName(fillHeight: boolean): string {
 
 /** Virtualized rows inside a scroll container plus load-more sentinel. */
 export function VirtualizedTableBody<T>({
-  columns,
-  rows,
-  getRowKey,
+  items,
+  getItemKey,
+  renderRow,
   gridStyle,
   height,
   fillHeight,
@@ -49,7 +48,7 @@ export function VirtualizedTableBody<T>({
   const sentinelRef = useRef<HTMLDivElement>(null)
 
   const rowVirtualizer = useVirtualizer({
-    count: rows.length,
+    count: items.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => rowEstimatePx,
     overscan,
@@ -62,7 +61,7 @@ export function VirtualizedTableBody<T>({
     isLoading: isLoadingMore,
     onLoadMore,
     rootMargin: loadMoreRootMargin,
-    resetKey: rows.length,
+    resetKey: items.length,
   })
 
   const virtualRows = rowVirtualizer.getVirtualItems()
@@ -80,11 +79,11 @@ export function VirtualizedTableBody<T>({
       >
         {virtualRows.map((virtualRow) => (
           <VirtualizedTableRow
-            key={getRowKey(rows[virtualRow.index])}
-            row={rows[virtualRow.index]}
-            columns={columns}
+            key={getItemKey(items[virtualRow.index])}
+            item={items[virtualRow.index]}
             virtualRow={virtualRow}
             gridStyle={gridStyle}
+            renderRow={renderRow}
             measureRef={rowVirtualizer.measureElement}
           />
         ))}

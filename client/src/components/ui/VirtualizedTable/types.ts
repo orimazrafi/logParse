@@ -1,17 +1,17 @@
-/** Column config for VirtualizedTable (header + cell renderer per row). */
+/** Header column for VirtualizedTable (display only; no cell renderers). */
 import type { ReactNode } from 'react'
 
-export type VirtualizedTableColumn<T> = {
+export type VirtualizedTableColumn = {
   id: string
   header: ReactNode
-  cell: (row: T) => ReactNode
   className?: string
 }
 
 export type VirtualizedTableProps<T> = {
-  columns: VirtualizedTableColumn<T>[]
-  rows: T[]
-  getRowKey: (row: T) => string | number
+  items: T[]
+  getItemKey: (item: T) => string | number
+  renderRow: (item: T) => ReactNode
+  columns: VirtualizedTableColumn[]
   gridTemplateColumns: string
   height?: number
   fillHeight?: boolean

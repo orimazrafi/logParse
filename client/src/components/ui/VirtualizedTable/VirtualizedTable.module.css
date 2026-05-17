@@ -51,6 +51,10 @@
   border-bottom: 1px solid var(--border);
 }
 
+.row [role='cell'] {
+  min-width: 0;
+}
+
 .row:hover {
   background: var(--accent-bg);
 }
