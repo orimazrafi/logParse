@@ -1,24 +1,15 @@
 /**
- * One line of log file text must look like:
- *   YYYY-MM-DD HH:mm:ss [LEVEL] rest of the message
+ * Log line parsing — business rules for the expected log file format.
+ * One line must look like: YYYY-MM-DD HH:mm:ss [LEVEL] message
  * Example: 2023-07-04 10:15:23 [INFO] User logged in
  */
-export type ParsedLogLine = {
-  time: Date
-  level: string
-  message: string
-}
+import type { ParsedLogLine } from '../types/parsedLogLine.js'
 
-/**
- * Regex for the log line format above.
- * - timestamp: date + time before the brackets
- * - level: word inside [brackets], e.g. INFO, ERROR
- * - message: everything after the closing bracket
- */
+export type { ParsedLogLine }
+
 const LOG_LINE_PATTERN =
   /^(?<timestamp>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) \[(?<level>\w+)\] (?<message>.*)$/
 
-/** Turns "2023-07-04 10:15:23" into a Date (ISO-style local datetime). */
 function parseTimestamp(timestamp: string): Date | null {
   const time = new Date(timestamp.replace(' ', 'T'))
   return Number.isNaN(time.getTime()) ? null : time

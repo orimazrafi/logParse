@@ -1,11 +1,12 @@
 /** Express API entry: health check, upload routes, global error handler. */
 import cors from 'cors'
 import express from 'express'
+import logEntriesRouter from './routes/logEntries.js'
 import uploadsRouter from './routes/uploads.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import { checkDbConnection } from './db/pool.js'
 import { ensureSchema } from './db/schema.js'
-import { ensureUploadDir } from './lib/ensureUploadDir.js'
+import { ensureUploadDir } from './lib/fs.js'
 
 const app = express()
 const PORT = Number(process.env.PORT) || 3001
@@ -24,6 +25,7 @@ app.get('/api/health', async (_req, res, next) => {
 })
 
 app.use('/api/uploads', uploadsRouter)
+app.use('/api/uploads', logEntriesRouter)
 
 app.use(errorHandler)
 

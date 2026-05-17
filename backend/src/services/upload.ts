@@ -1,8 +1,8 @@
 /**
  * POST /api/uploads — validate file, SHA-256 dedupe, ingest new files.
  */
-import { hashFile } from '../lib/fileHash.js'
-import { deleteUploadedFile, getFilename } from '../lib/uploadFile.js'
+import { hashFile } from '../lib/crypto.js'
+import { deleteUploadedFile, getFilename } from './uploadFile.js'
 import { ingestLogFile } from './ingest.js'
 import {
   completeUpload,
@@ -13,8 +13,8 @@ import {
 } from '../repositories/uploads.js'
 import type { UploadResponse } from '../types/upload.js'
 
-export type { UploadInputError } from '../lib/uploadFile.js'
-export { getFilename, missingFileError } from '../lib/uploadFile.js'
+export type { UploadInputError } from './uploadFile.js'
+export { getFilename, missingFileError } from './uploadFile.js'
 
 export type UploadResult = {
   status: 200 | 201

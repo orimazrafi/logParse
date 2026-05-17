@@ -7,7 +7,7 @@ import type { PoolClient } from 'pg'
 import { pool } from '../db/pool.js'
 import { INGEST_BATCH_SIZE } from '../config.js'
 import { insertLogBatch } from '../repositories/logEntries.js'
-import { parseLogLine, type ParsedLogLine } from '../lib/parseLogLine.js'
+import { parseLogLine, type ParsedLogLine } from './parser.js'
 
 type IngestState = {
   lineCount: number

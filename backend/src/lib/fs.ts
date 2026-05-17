@@ -1,3 +1,6 @@
+/**
+ * Generic filesystem helpers (no upload/domain logic).
+ */
 import fs from 'node:fs'
 import { UPLOAD_DIR } from '../config.js'
 

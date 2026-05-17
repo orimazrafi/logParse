@@ -1,3 +1,6 @@
+/**
+ * Upload workflow helpers — multer file naming, validation, disk cleanup.
+ */
 import fs from 'node:fs/promises'
 import path from 'node:path'
 

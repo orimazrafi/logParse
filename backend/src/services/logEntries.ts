@@ -1,5 +1,5 @@
 /**
- * GET /api/uploads/:id/entries — query parsing, 404 check, response assembly.
+ * Business logic for log entry retrieval — pagination, search, response assembly.
  */
 import {
   countByUploadId,
@@ -11,7 +11,7 @@ import type { LogEntriesResponse } from '../types/logEntry.js'
 const DEFAULT_LIMIT = 100
 const MAX_LIMIT = 500
 
-export type EntriesQuery = {
+export type LogEntriesQuery = {
   limit: number
   offset: number
   search?: string
@@ -22,9 +22,9 @@ export type UploadNotFoundResponse = {
   error: string
 }
 
-export function parseEntriesQuery(
+export function parseLogEntriesQuery(
   query: Record<string, unknown>,
-): EntriesQuery {
+): LogEntriesQuery {
   const limit = Math.min(
     MAX_LIMIT,
     Math.max(1, Number(query.limit) || DEFAULT_LIMIT),
@@ -49,7 +49,7 @@ export function uploadNotFoundResponse(
 export async function buildLogEntriesPage(
   uploadId: string,
   upload: UploadRecord,
-  query: EntriesQuery,
+  query: LogEntriesQuery,
 ): Promise<LogEntriesResponse> {
   const [entries, total] = await Promise.all([
     findByUploadId(uploadId, query.limit, query.offset, query.search),
