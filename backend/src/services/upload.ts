@@ -1,97 +1,97 @@
 /**
  * POST /api/uploads — validate file, SHA-256 dedupe, ingest new files.
  */
-import { hashFile } from '../lib/crypto.js'
-import { deleteUploadedFile, getFilename } from './uploadFile.js'
-import { ingestLogFile } from './ingest.js'
-import {
-  completeUpload,
-  createUpload,
-  failUpload,
-  findDoneUploadByContentHash,
-  type DoneUploadByHash,
-} from '../repositories/uploads.js'
+import type { UploadsRepository, DoneUploadByHash } from '../repositories/uploads.js'
 import type { UploadResponse } from '../types/upload.js'
+import type { IngestService } from './ingest.js'
 
-export type { UploadInputError } from './uploadFile.js'
-export { getFilename, missingFileError } from './uploadFile.js'
+export type HashFileFn = (filePath: string) => Promise<string>
+export type DeleteUploadedFileFn = (filePath: string) => Promise<void>
+export type GetFilenameFn = (file: Express.Multer.File) => string
 
 export type UploadResult = {
   status: 200 | 201
   body: UploadResponse
 }
 
-function toReusedResponse(
-  existing: DoneUploadByHash,
-  file: Express.Multer.File,
-): UploadResponse {
-  return {
-    id: existing.id,
-    originalName: existing.originalName,
-    storedName: existing.storedName,
-    size: existing.byteSize,
-    mimetype: file.mimetype,
-    lineCount: existing.lineCount,
-    reused: true,
-  }
+export type UploadServiceDeps = {
+  uploads: UploadsRepository
+  ingest: IngestService
+  hashFile: HashFileFn
+  deleteUploadedFile: DeleteUploadedFileFn
+  getFilename: GetFilenameFn
 }
 
-function toNewResponse(
-  fileName: string,
-  file: Express.Multer.File,
-  lineCount: number,
-): UploadResponse {
-  return {
-    id: fileName,
-    originalName: file.originalname,
-    storedName: file.filename,
-    size: file.size,
-    mimetype: file.mimetype,
-    lineCount,
-    reused: false,
-  }
-}
+export class UploadService {
+  constructor(private readonly deps: UploadServiceDeps) {}
 
-async function ingestNewUpload(
-  fileName: string,
-  file: Express.Multer.File,
-  contentHash: string,
-): Promise<UploadResponse> {
-  await createUpload({
-    id: fileName,
-    originalName: file.originalname,
-    storedName: file.filename,
-    storagePath: file.path,
-    byteSize: file.size,
-    contentHash,
-  })
+  async processLogUpload(file: Express.Multer.File): Promise<UploadResult> {
+    const fileName = this.deps.getFilename(file)
+    const contentHash = await this.deps.hashFile(file.path)
+    const existing = await this.deps.uploads.findDoneByContentHash(contentHash)
 
-  const lineCount = await ingestLogFile(fileName, file.path)
-  await completeUpload(fileName, lineCount)
+    if (existing) {
+      await this.deps.deleteUploadedFile(file.path)
+      return { status: 200, body: this.toReusedResponse(existing, file) }
+    }
 
-  return toNewResponse(fileName, file, lineCount)
-}
-
-export async function processLogUpload(
-  file: Express.Multer.File,
-): Promise<UploadResult> {
-  const fileName = getFilename(file)
-  const contentHash = await hashFile(file.path)
-  const isExisting = await findDoneUploadByContentHash(contentHash)
-
-  if (isExisting) {
-    await deleteUploadedFile(file.path)
-    return { status: 200, body: toReusedResponse(isExisting, file) }
+    const body = await this.ingestNewUpload(fileName, file, contentHash)
+    return { status: 201, body }
   }
 
-  const body = await ingestNewUpload(fileName, file, contentHash)
-  return { status: 201, body }
-}
+  async markUploadFailed(fileName: string, err: unknown): Promise<void> {
+    const message = err instanceof Error ? err.message : 'Ingest failed'
+    await this.deps.uploads.fail(fileName, message).catch(() => {})
+  }
 
-export async function markUploadFailed(
-  fileName: string,
-  err: unknown,
-): Promise<void> {
-  const message = err instanceof Error ? err.message : 'Ingest failed'
-  await failUpload(fileName, message).catch(() => {})
+  private toReusedResponse(
+    existing: DoneUploadByHash,
+    file: Express.Multer.File,
+  ): UploadResponse {
+    return {
+      id: existing.id,
+      originalName: existing.originalName,
+      storedName: existing.storedName,
+      size: existing.byteSize,
+      mimetype: file.mimetype,
+      lineCount: existing.lineCount,
+      reused: true,
+    }
+  }
+
+  private toNewResponse(
+    fileName: string,
+    file: Express.Multer.File,
+    lineCount: number,
+  ): UploadResponse {
+    return {
+      id: fileName,
+      originalName: file.originalname,
+      storedName: file.filename,
+      size: file.size,
+      mimetype: file.mimetype,
+      lineCount,
+      reused: false,
+    }
+  }
+
+  private async ingestNewUpload(
+    fileName: string,
+    file: Express.Multer.File,
+    contentHash: string,
+  ): Promise<UploadResponse> {
+    await this.deps.uploads.create({
+      id: fileName,
+      originalName: file.originalname,
+      storedName: file.filename,
+      storagePath: file.path,
+      byteSize: file.size,
+      contentHash,
+    })
+
+    const lineCount = await this.deps.ingest.ingestLogFile(fileName, file.path)
+    await this.deps.uploads.complete(fileName, lineCount)
+
+    return this.toNewResponse(fileName, file, lineCount)
+  }
 }

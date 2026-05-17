@@ -1,7 +1,5 @@
 /**
  * Log line parsing — business rules for the expected log file format.
- * One line must look like: YYYY-MM-DD HH:mm:ss [LEVEL] message
- * Example: 2023-07-04 10:15:23 [INFO] User logged in
  */
 import type { ParsedLogLine } from '../types/parsedLogLine.js'
 
@@ -15,22 +13,25 @@ function parseTimestamp(timestamp: string): Date | null {
   return Number.isNaN(time.getTime()) ? null : time
 }
 
-/**
- * Parses one log line into time, level, and message.
- * Returns null for blank lines or lines that do not match the expected format.
- */
-export function parseLogLine(line: string): ParsedLogLine | null {
-  const trimmed = line.trim()
-  if (!trimmed) return null
+export type LogLineParser = {
+  parseLine(line: string): ParsedLogLine | null
+}
 
-  const match = LOG_LINE_PATTERN.exec(trimmed)
-  if (!match?.groups) return null
+/** Domain parser for log file lines. */
+export class LogParser implements LogLineParser {
+  parseLine(line: string): ParsedLogLine | null {
+    const trimmed = line.trim()
+    if (!trimmed) return null
 
-  const { timestamp, level, message } = match.groups
-  if (!timestamp || !level || message === undefined) return null
+    const match = LOG_LINE_PATTERN.exec(trimmed)
+    if (!match?.groups) return null
 
-  const time = parseTimestamp(timestamp)
-  if (!time) return null
+    const { timestamp, level, message } = match.groups
+    if (!timestamp || !level || message === undefined) return null
 
-  return { time, level, message }
+    const time = parseTimestamp(timestamp)
+    if (!time) return null
+
+    return { time, level, message }
+  }
 }
