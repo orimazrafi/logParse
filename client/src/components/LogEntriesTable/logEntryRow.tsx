@@ -1,26 +1,27 @@
-/** Domain-specific row renderer for the log entries virtual table. */
-import type { LogEntry } from '../../api/types.ts'
-import { HighlightedMessage } from './HighlightedMessage.tsx'
+/** Memoized row cells — skips re-render when entry reference is unchanged (e.g. on scroll). */
+import { memo } from 'react'
+import type { DisplayLogEntry } from './displayLogEntry.ts'
 import styles from './logEntryCells.module.css'
 import { LogEntryLevelBadge } from './LogEntryLevelBadge.tsx'
 
-function formatLogEntryTime(entry: LogEntry): string {
-  return new Date(entry.time).toLocaleString()
+type Props = {
+  entry: DisplayLogEntry
 }
 
-/** Renders one log entry as three grid cells (time, level, message). */
-export function renderLogEntryRow(entry: LogEntry, searchQuery: string) {
+function LogEntryRowInner({ entry }: Props) {
   return (
     <>
       <div className={styles.colTime} role="cell">
-        {formatLogEntryTime(entry)}
+        {entry.timeFormatted}
       </div>
       <div role="cell">
         <LogEntryLevelBadge level={entry.level} />
       </div>
       <div className={styles.colMessage} role="cell">
-        <HighlightedMessage message={entry.message} query={searchQuery} />
+        {entry.messageContent}
       </div>
     </>
   )
 }
+
+export const LogEntryRow = memo(LogEntryRowInner)

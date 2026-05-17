@@ -2,21 +2,19 @@ import type { VirtualItem } from '@tanstack/react-virtual'
 import { memo, type CSSProperties, type ReactNode } from 'react'
 import styles from './VirtualizedTable.module.css'
 
-type Props<T> = {
-  item: T
+type Props = {
   virtualRow: VirtualItem
   gridStyle: CSSProperties
-  renderRow: (item: T) => ReactNode
   measureRef: (element: Element | null) => void
+  children: ReactNode
 }
 
-function VirtualizedTableRowInner<T>({
-  item,
+function VirtualizedTableRowInner({
   virtualRow,
   gridStyle,
-  renderRow,
   measureRef,
-}: Props<T>) {
+  children,
+}: Props) {
   return (
     <div
       data-index={virtualRow.index}
@@ -28,11 +26,9 @@ function VirtualizedTableRowInner<T>({
         transform: `translateY(${virtualRow.start}px)`,
       }}
     >
-      {renderRow(item)}
+      {children}
     </div>
   )
 }
 
-export const VirtualizedTableRow = memo(
-  VirtualizedTableRowInner,
-) as typeof VirtualizedTableRowInner
+export const VirtualizedTableRow = memo(VirtualizedTableRowInner)

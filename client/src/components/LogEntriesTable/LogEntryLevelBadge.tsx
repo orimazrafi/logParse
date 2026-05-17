@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import styles from './logEntryCells.module.css'
 
 type Props = {
@@ -12,10 +13,12 @@ const LEVEL_CLASS: Record<string, string> = {
 }
 
 /** Colored badge for log level (INFO, ERROR, etc.). */
-export function LogEntryLevelBadge({ level }: Props) {
+export const LogEntryLevelBadge = memo(function LogEntryLevelBadge({
+  level,
+}: Props) {
   const levelClass = LEVEL_CLASS[level.toLowerCase()] ?? styles.levelDebug
 
   return (
     <span className={`${styles.levelBadge} ${levelClass}`}>{level}</span>
   )
-}
+})

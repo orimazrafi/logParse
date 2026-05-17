@@ -1,7 +1,7 @@
 /** Scrollport + @tanstack/react-virtual rows + load-more sentinel. */
 import { useVirtualizer } from '@tanstack/react-virtual'
 import type { CSSProperties, ReactNode } from 'react'
-import { useRef } from 'react'
+import { useCallback, useRef } from 'react'
 import { useIntersectionLoadMore } from '../../../hooks/useIntersectionLoadMore.ts'
 import styles from './VirtualizedTable.module.css'
 import { VirtualizedTableRow } from './VirtualizedTableRow.tsx'
@@ -22,14 +22,12 @@ type Props<T> = {
   loadMoreRootMargin: string
 }
 
-/** CSS class for fixed-height vs fill-parent scrollport. */
 function scrollClassName(fillHeight: boolean): string {
   return fillHeight
     ? `${styles.scroll} ${styles.scrollFill}`
     : styles.scroll
 }
 
-/** Virtualized rows inside a scroll container plus load-more sentinel. */
 export function VirtualizedTableBody<T>({
   items,
   getItemKey,
@@ -47,10 +45,17 @@ export function VirtualizedTableBody<T>({
   const scrollRef = useRef<HTMLDivElement>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
 
+  const getScrollElement = useCallback(() => scrollRef.current, [])
+
+  const estimateSize = useCallback(
+    () => rowEstimatePx,
+    [rowEstimatePx],
+  )
+
   const rowVirtualizer = useVirtualizer({
     count: items.length,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: () => rowEstimatePx,
+    getScrollElement,
+    estimateSize,
     overscan,
   })
 
@@ -66,6 +71,7 @@ export function VirtualizedTableBody<T>({
 
   const virtualRows = rowVirtualizer.getVirtualItems()
   const totalHeight = rowVirtualizer.getTotalSize()
+  const measureRef = rowVirtualizer.measureElement
 
   return (
     <div
@@ -77,16 +83,19 @@ export function VirtualizedTableBody<T>({
         className={styles.scrollInner}
         style={{ height: totalHeight }}
       >
-        {virtualRows.map((virtualRow) => (
-          <VirtualizedTableRow
-            key={getItemKey(items[virtualRow.index])}
-            item={items[virtualRow.index]}
-            virtualRow={virtualRow}
-            gridStyle={gridStyle}
-            renderRow={renderRow}
-            measureRef={rowVirtualizer.measureElement}
-          />
-        ))}
+        {virtualRows.map((virtualRow) => {
+          const item = items[virtualRow.index]
+          return (
+            <VirtualizedTableRow
+              key={getItemKey(item)}
+              virtualRow={virtualRow}
+              gridStyle={gridStyle}
+              measureRef={measureRef}
+            >
+              {renderRow(item)}
+            </VirtualizedTableRow>
+          )
+        })}
         <VirtualizedTableSentinel
           sentinelRef={sentinelRef}
           totalHeight={totalHeight}

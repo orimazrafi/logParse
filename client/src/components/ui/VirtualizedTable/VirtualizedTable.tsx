@@ -1,6 +1,7 @@
 /**
  * Generic virtualized grid table with optional infinite scroll (sentinel + observer).
  */
+import { useMemo } from 'react'
 import {
   DEFAULT_HEIGHT,
   DEFAULT_LOAD_MARGIN,
@@ -40,7 +41,10 @@ export function VirtualizedTable<T>({
   onLoadMore,
   loadMoreRootMargin = DEFAULT_LOAD_MARGIN,
 }: VirtualizedTableProps<T>) {
-  const gridStyle = { gridTemplateColumns }
+  const gridStyle = useMemo(
+    () => ({ gridTemplateColumns }),
+    [gridTemplateColumns],
+  )
 
   return (
     <div
