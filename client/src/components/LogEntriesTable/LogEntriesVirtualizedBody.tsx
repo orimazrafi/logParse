@@ -4,9 +4,17 @@ import {
   type VirtualizedTableColumn,
 } from '../ui/VirtualizedTable/VirtualizedTable.tsx'
 import type { DisplayLogEntry } from './displayLogEntry.ts'
-import { LOG_ENTRY_TABLE_COLUMNS } from './logEntryColumns.tsx'
+import cellStyles from './logEntryCells.module.css'
 import { LogEntryRow } from './logEntryRow.tsx'
 import styles from './LogEntriesTable.module.css'
+
+const GRID_TEMPLATE_COLUMNS = '180px 100px 1fr'
+
+const LOG_ENTRY_TABLE_COLUMNS: VirtualizedTableColumn[] = [
+  { id: 'time', header: 'Time', className: cellStyles.colTime },
+  { id: 'level', header: 'Level' },
+  { id: 'message', header: 'Message', className: cellStyles.colMessage },
+]
 
 function getLogEntryKey(entry: DisplayLogEntry): number {
   return entry.id
@@ -28,8 +36,6 @@ export function LogEntriesVirtualizedBody({
   isFetchingNextPage,
   onLoadMore,
 }: Props) {
-  const columns: VirtualizedTableColumn[] = LOG_ENTRY_TABLE_COLUMNS
-
   const renderRow = useCallback(
     (entry: DisplayLogEntry) => <LogEntryRow entry={entry} />,
     [],
@@ -41,8 +47,8 @@ export function LogEntriesVirtualizedBody({
         items={entries}
         getItemKey={getLogEntryKey}
         renderRow={renderRow}
-        columns={columns}
-        gridTemplateColumns="180px 100px 1fr"
+        columns={LOG_ENTRY_TABLE_COLUMNS}
+        gridTemplateColumns={GRID_TEMPLATE_COLUMNS}
         fillHeight={fullscreen}
         hasMore={hasMore}
         isLoadingMore={isFetchingNextPage}

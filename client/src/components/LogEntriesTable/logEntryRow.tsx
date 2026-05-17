@@ -29,7 +29,7 @@ function LogEntryRowInner({ entry }: Props) {
         </span>
       </div>
       <div className={styles.colMessage} role="cell">
-        {entry.messageContent}
+        {entry.message}
       </div>
     </>
   )

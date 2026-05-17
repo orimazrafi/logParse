@@ -25,10 +25,7 @@ export function LogEntriesTableContent({ uploadId }: Props) {
     [data],
   )
 
-  const entries = useMemo(
-    () => enrichLogEntries(rawEntries, searchQuery),
-    [rawEntries, searchQuery],
-  )
+  const entries = useMemo(() => enrichLogEntries(rawEntries), [rawEntries])
 
   const handleLoadMore = useCallback(() => {
     void fetchNextPage()
