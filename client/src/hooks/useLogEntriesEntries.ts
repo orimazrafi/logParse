@@ -1,18 +1,12 @@
 import { useMemo } from 'react'
-import type { LogEntry } from '../api/types.ts'
+import {
+  enrichLogEntries,
+  type DisplayLogEntry,
+} from '../lib/enrichLogEntries.ts'
 import { useLogEntriesInfiniteQuery } from '../features/upload/queries.ts'
 import { useUploadId } from './useUploadId.ts'
 
-export type DisplayLogEntry = LogEntry & {
-  timeFormatted: string
-}
-
-function enrichLogEntries(entries: LogEntry[]): DisplayLogEntry[] {
-  return entries.map((entry) => ({
-    ...entry,
-    timeFormatted: new Date(entry.time).toLocaleString(),
-  }))
-}
+export type { DisplayLogEntry }
 
 /** Log rows for the virtualized table (includes formatted time). */
 export function useLogEntriesEntries(searchQuery: string) {
