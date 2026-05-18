@@ -34,6 +34,34 @@ describe('fetchLogEntriesPage', () => {
     expect(url).toContain('q=error')
   })
 
+  it('forwards AbortSignal to fetch', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          uploadId: '550e8400-e29b-41d4-a716-446655440000',
+          originalName: 'app.log',
+          total: 0,
+          limit: LOG_ENTRIES_PAGE_SIZE,
+          offset: 0,
+          entries: [],
+        }),
+        { status: 200 },
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const controller = new AbortController()
+    await fetchLogEntriesPage(
+      '550e8400-e29b-41d4-a716-446655440000',
+      0,
+      undefined,
+      controller.signal,
+    )
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(init.signal).toBe(controller.signal)
+  })
+
   it('throws ApiError on failed response', async () => {
     vi.stubGlobal(
       'fetch',

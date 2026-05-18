@@ -98,6 +98,7 @@ export function VirtualizedTableBody<T>({
 
   const getScrollElement = useCallback(() => scrollRef.current, [])
 
+  // Fixed row height via estimateSize only — no measureElement (avoids layout thrash).
   const estimateSize = useCallback(
     () => rowEstimatePx,
     [rowEstimatePx],
@@ -111,6 +112,7 @@ export function VirtualizedTableBody<T>({
     overscan,
   })
 
+  // Observes a sentinel inside a scroll root; calls onLoadMore when it enters view.
   useIntersectionLoadMore({
     rootRef: scrollRef,
     targetRef: sentinelRef,

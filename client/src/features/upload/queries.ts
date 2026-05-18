@@ -30,7 +30,7 @@ export function useUploadMutation(options?: {
   }
 
   return useMutation({
-    mutationFn: uploadLogFile,
+    mutationFn: (file: File) => uploadLogFile(file),
     onSuccess: handleUploadSuccess,
   })
 }
@@ -39,8 +39,19 @@ export function useUploadMutation(options?: {
 export function useLogEntriesInfiniteQuery(uploadId: string, search?: string) {
   const searchKey = search?.trim() ?? ''
 
-  function fetchEntriesPage({ pageParam }: { pageParam: unknown }) {
-    return fetchLogEntriesPage(uploadId, pageParam as number, searchKey)
+  function fetchEntriesPage({
+    pageParam,
+    signal,
+  }: {
+    pageParam: unknown
+    signal: AbortSignal
+  }) {
+    return fetchLogEntriesPage(
+      uploadId,
+      pageParam as number,
+      searchKey,
+      signal,
+    )
   }
 
   function getNextEntriesPageParam(lastPage: LogEntriesPage) {
@@ -54,6 +65,7 @@ export function useLogEntriesInfiniteQuery(uploadId: string, search?: string) {
     initialPageParam: 0,
     getNextPageParam: getNextEntriesPageParam,
     retry(failureCount, error) {
+      if (error instanceof Error && error.name === 'AbortError') return false
       if (error instanceof ApiError && error.status === 409) {
         return failureCount < 10
       }
