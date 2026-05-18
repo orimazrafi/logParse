@@ -1,0 +1,56 @@
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query'
+import type { QueryClient } from '@tanstack/react-query'
+import { fetchLogEntriesPage, uploadLogFile } from '../../api/uploads.ts'
+import type { LogEntriesPage, UploadResult } from '../../api/types.ts'
+import { uploadKeys } from './keys.ts'
+
+function invalidateUploadEntries(
+  client: QueryClient,
+  uploadId: string,
+): void {
+  void client.invalidateQueries({
+    queryKey: [...uploadKeys.all, uploadId],
+  })
+}
+
+/** React Query mutation for file upload; invalidates cache on success. */
+export function useUploadMutation(options?: {
+  onSuccess?: (result: UploadResult) => void
+}) {
+  const client = useQueryClient()
+
+  function handleUploadSuccess(result: UploadResult) {
+    invalidateUploadEntries(client, result.id)
+    options?.onSuccess?.(result)
+  }
+
+  return useMutation({
+    mutationFn: uploadLogFile,
+    onSuccess: handleUploadSuccess,
+  })
+}
+
+/** Infinite query over log entry pages for one upload and optional search. */
+export function useLogEntriesInfiniteQuery(uploadId: string, search?: string) {
+  const searchKey = search?.trim() ?? ''
+
+  function fetchEntriesPage({ pageParam }: { pageParam: unknown }) {
+    return fetchLogEntriesPage(uploadId, pageParam as number, searchKey)
+  }
+
+  function getNextEntriesPageParam(lastPage: LogEntriesPage) {
+    const nextOffset = lastPage.offset + lastPage.entries.length
+    return nextOffset < lastPage.total ? nextOffset : undefined
+  }
+
+  return useInfiniteQuery({
+    queryKey: uploadKeys.entries(uploadId, searchKey),
+    queryFn: fetchEntriesPage,
+    initialPageParam: 0,
+    getNextPageParam: getNextEntriesPageParam,
+  })
+}

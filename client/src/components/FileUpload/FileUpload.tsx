@@ -1,9 +1,7 @@
 /** Upload form: pick file, POST to API, show result or error. */
 import { useState, type ChangeEvent } from 'react'
-import {
-  getUploadErrorMessage,
-  useUploadMutation,
-} from '../../features/uploadQuery.ts'
+import { getUploadErrorMessage } from '../../features/upload/errors.ts'
+import { useUploadMutation } from '../../features/upload/queries.ts'
 import type { UploadResult } from '../../api/types.ts'
 import styles from './FileUpload.module.css'
 

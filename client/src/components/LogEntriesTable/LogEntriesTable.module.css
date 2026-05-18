@@ -112,6 +112,25 @@
 .status {
   margin: 8px 0 0;
   font-size: 0.9rem;
+  text-align: center;
+  padding: 24px 16px;
+}
+
+.retryBtn {
+  display: block;
+  margin: 12px auto 0;
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text-h);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.retryBtn:hover {
+  border-color: var(--accent-border);
 }
 
 .loadingMore,

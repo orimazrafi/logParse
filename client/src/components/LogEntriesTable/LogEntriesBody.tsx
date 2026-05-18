@@ -1,9 +1,10 @@
 import { memo, useCallback } from 'react'
+import { getUploadErrorMessage } from '../../features/upload/errors.ts'
 import { useFullscreenParam } from '../../hooks/useDebouncedSearchParam.ts'
 import {
-  useLogEntriesView,
+  useLogEntriesEntries,
   type DisplayLogEntry,
-} from '../../hooks/useLogEntriesView.ts'
+} from '../../hooks/useLogEntriesEntries.ts'
 import { useSearchQueryParam } from '../../hooks/useSearchQueryParam.ts'
 import {
   VirtualizedTable,
@@ -55,16 +56,46 @@ const LogEntryRow = memo(function LogEntryRow({
   )
 })
 
+function LogEntriesStatus({
+  message,
+  error = false,
+  onRetry,
+}: {
+  message: string
+  error?: boolean
+  onRetry?: () => void
+}) {
+  return (
+    <div className={styles.tableWrap}>
+      <p
+        className={error ? styles.error : styles.status}
+        role={error ? 'alert' : 'status'}
+      >
+        {message}
+      </p>
+      {onRetry && (
+        <button type="button" className={styles.retryBtn} onClick={onRetry}>
+          Retry
+        </button>
+      )}
+    </div>
+  )
+}
+
 /** Virtualized log rows; reads search from URL only (not debounced input). */
 export function LogEntriesBody() {
   const searchQuery = useSearchQueryParam()
   const { fullscreen } = useFullscreenParam()
   const {
     entries,
+    isPending,
+    isError,
+    error,
+    refetch,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
-  } = useLogEntriesView(searchQuery)
+  } = useLogEntriesEntries(searchQuery)
 
   const renderRow = useCallback(
     (entry: DisplayLogEntry) => <LogEntryRow entry={entry} />,
@@ -75,7 +106,30 @@ export function LogEntriesBody() {
     void fetchNextPage()
   }, [fetchNextPage])
 
-  if (entries.length === 0) return null
+  const handleRetry = useCallback(() => {
+    void refetch()
+  }, [refetch])
+
+  if (isPending) {
+    return <LogEntriesStatus message="Loading log entries…" />
+  }
+
+  if (isError) {
+    return (
+      <LogEntriesStatus
+        message={getUploadErrorMessage(error)}
+        error
+        onRetry={handleRetry}
+      />
+    )
+  }
+
+  if (entries.length === 0) {
+    const emptyMessage = searchQuery.trim()
+      ? `No lines match “${searchQuery.trim()}”.`
+      : 'No log entries in this file.'
+    return <LogEntriesStatus message={emptyMessage} />
+  }
 
   return (
     <div className={styles.tableWrap}>

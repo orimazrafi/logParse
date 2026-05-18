@@ -4,7 +4,7 @@ import {
   useDebouncedSearchParam,
   useFullscreenParam,
 } from '../../hooks/useDebouncedSearchParam.ts'
-import { useLogEntriesView } from '../../hooks/useLogEntriesView.ts'
+import { useLogEntriesMeta } from '../../hooks/useLogEntriesMeta.ts'
 import styles from './LogEntriesTable.module.css'
 
 function ToolbarHeader({
@@ -75,7 +75,7 @@ function MessageSearch({
 export function LogEntriesToolbar() {
   const { searchInput, setSearchInput, searchQuery } = useDebouncedSearchParam()
   const { fullscreen, setFullscreen } = useFullscreenParam()
-  const { loadedCount, total, originalName } = useLogEntriesView(searchQuery)
+  const { loadedCount, total, originalName } = useLogEntriesMeta(searchQuery)
 
   function handleSearchClear() {
     setSearchInput('')
