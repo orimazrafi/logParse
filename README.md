@@ -6,7 +6,26 @@ Monorepo: **Express 5 + TypeScript** API, **React 19 + Vite** client, **PostgreS
 
 ## Quick start
 
-**Prerequisites:** Node.js 20+, Docker (for Postgres).
+**Prerequisites:** Docker Desktop (and Node.js 20+ for local dev without Docker).
+
+### One command (Docker)
+
+Starts Postgres, API, and Vite dev server in containers (first run installs deps via `npm ci` and may take a minute):
+
+```bash
+npm run dev:docker
+# equivalent: docker compose --profile dev up
+```
+
+| URL | Service |
+|-----|---------|
+| http://localhost:5173 | React app (Vite) |
+| http://localhost:3001 | API |
+| http://localhost:3001/api/health | Health + DB check |
+
+Stop with `Ctrl+C`, then `npm run db:down` to remove containers.
+
+### Local dev (Node on host)
 
 ```bash
 npm install
@@ -15,11 +34,7 @@ cp backend/.env.example backend/.env   # optional; defaults work locally
 npm run dev
 ```
 
-| URL | Service |
-|-----|---------|
-| http://localhost:5173 | React app (Vite) |
-| http://localhost:3001 | API |
-| http://localhost:3001/api/health | Health + DB check |
+Same URLs as above.
 
 Production-style run:
 
@@ -221,6 +236,7 @@ Client uses `total` for infinite scroll end detection. API returns `409` while p
 | Script | Description |
 |--------|-------------|
 | `npm run dev` | Client + API (concurrently) |
+| `npm run dev:docker` | Full stack in Docker (`postgres` + `dev` profile) |
 | `npm run dev:client` / `dev:backend` | One workspace only |
 | `npm run build` | Build backend + client |
 | `npm run start` | Compiled API |

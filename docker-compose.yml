@@ -15,6 +15,29 @@ services:
       timeout: 5s
       retries: 10
 
+  # Run: npm run dev:docker
+  # Or:  docker compose --profile dev up
+  dev:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    profiles: [dev]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://logparse:logparse@postgres:5432/logparse
+      PORT: 3001
+    ports:
+      - '5173:5173'
+      - '3001:3001'
+    volumes:
+      - .:/app
+      - dev_node_modules:/app/node_modules
+      - dev_client_modules:/app/client/node_modules
+      - dev_backend_modules:/app/backend/node_modules
+    command: >
+      sh -c "npm ci && npm run dev"
+
   # Run: docker compose --profile test run --rm test
   # Or:  npm run test:docker
   test:
@@ -37,6 +60,9 @@ services:
 
 volumes:
   logparse_pg:
+  dev_node_modules:
+  dev_client_modules:
+  dev_backend_modules:
   test_node_modules:
   test_client_modules:
   test_backend_modules:
