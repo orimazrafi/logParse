@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { LogEntry } from '../api/types.ts'
-import { useLogEntriesInfiniteQuery } from '../lib/query.ts'
+import { useLogEntriesInfiniteQuery } from '../features/uploadQuery.ts'
 import { useUploadId } from './useUploadId.ts'
 
 export type DisplayLogEntry = LogEntry & {

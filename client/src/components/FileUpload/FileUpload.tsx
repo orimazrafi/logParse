@@ -3,7 +3,7 @@ import { useState, type ChangeEvent } from 'react'
 import {
   getUploadErrorMessage,
   useUploadMutation,
-} from '../../lib/query.ts'
+} from '../../features/uploadQuery.ts'
 import type { UploadResult } from '../../api/types.ts'
 import styles from './FileUpload.module.css'
 
