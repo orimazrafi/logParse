@@ -9,8 +9,9 @@ const PORT = Number(process.env.PORT) || 3001
 
 async function start(): Promise<void> {
   const container = createContainer()
+  // This code initializes dependencies, ensures required resources exist, and starts the HTTP server.
   const app = createApp(container)
-
+  // It also ensures the upload directory exists and the database schema is created.
   ensureUploadDir()
   await ensureSchema()
   await checkDbConnection()

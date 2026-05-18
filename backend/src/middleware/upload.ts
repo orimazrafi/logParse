@@ -41,6 +41,7 @@ function fileFilter(
 
 export const LOG_FILE_FIELD = 'file'
 
+// Configure multer to handle the log file upload.
 const upload = multer({
   storage,
   fileFilter,

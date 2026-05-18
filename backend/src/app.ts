@@ -24,7 +24,10 @@ export function createApp(container: AppContainer): Express {
     }
   })
 
+  // POST /api/uploads and GET /api/uploads/:id/entries share the prefix; split routers by concern.
   app.use('/api/uploads', createUploadsRouter(container.uploadService))
+  
+  // GET /api/uploads/:id/entries is mounted under /api/uploads.
   app.use(
     '/api/uploads',
     createLogEntriesRouter(container.logEntriesService),

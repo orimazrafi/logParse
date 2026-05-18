@@ -29,6 +29,7 @@ export class UploadService {
 
   async processLogUpload(file: Express.Multer.File): Promise<UploadResult> {
     const fileName = this.deps.getFilename(file)
+    // Hash the file content to check if it already exists.
     const contentHash = await this.deps.hashFile(file.path)
 
     const existing = await this.deps.uploads.findDoneByContentHash(contentHash)
@@ -38,9 +39,11 @@ export class UploadService {
     }
 
     try {
+      // Ingest the new file.
       const body = await this.ingestNewUpload(fileName, file, contentHash)
       return { status: 201, body }
     } catch (err) {
+      // If the file is already being processed, throw a 409 error.
       if (!isUniqueViolation(err)) throw err
       return this.handleContentHashConflict(contentHash, file)
     }
@@ -55,6 +58,7 @@ export class UploadService {
     contentHash: string,
     file: Express.Multer.File,
   ): Promise<UploadResult> {
+      
     await this.deps.deleteUploadedFile(file.path)
 
     const existing = await this.deps.uploads.findDoneByContentHash(contentHash)
@@ -62,6 +66,7 @@ export class UploadService {
       return { status: 200, body: this.toReusedResponse(existing, file) }
     }
 
+    // Check if the file is already being processed.
     const processing =
       await this.deps.uploads.findProcessingByContentHash(contentHash)
     if (processing) {
@@ -122,7 +127,9 @@ export class UploadService {
       contentHash,
     })
 
+    // Ingest the new file.
     const lineCount = await this.deps.ingest.ingestLogFile(fileName, file.path)
+    // Complete the upload.
     await this.deps.uploads.complete(fileName, lineCount)
 
     return this.toNewResponse(fileName, file, lineCount)

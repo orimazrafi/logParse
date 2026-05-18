@@ -23,6 +23,7 @@ export type IngestServiceDeps = {
 export class IngestService {
   constructor(private readonly deps: IngestServiceDeps) {}
 
+  // Ingests a log file into the database.
   async ingestLogFile(uploadId: string, filePath: string): Promise<number> {
     const client = await this.deps.pool.connect()
 
@@ -40,10 +41,12 @@ export class IngestService {
   }
 
   private openLineStream(filePath: string) {
+    // Create a read stream from the file path.
     const input = createReadStream(filePath, {
       highWaterMark: 64 * 1024,
     })
 
+    // Create a readline interface from the input stream.
     return createInterface({ input, crlfDelay: Infinity })
   }
 
@@ -71,6 +74,7 @@ export class IngestService {
       return { ...state, batch }
     }
 
+    // Flush the batch to the database.
     const flushed = await this.flushBatch(client, uploadId, batch)
     return {
       lineCount: state.lineCount + flushed,
@@ -85,11 +89,12 @@ export class IngestService {
   ): Promise<number> {
     const lines = this.openLineStream(filePath)
     let state: IngestState = { lineCount: 0, batch: [] }
-
+    // Process each line in the file.
     for await (const line of lines) {
       state = await this.processLine(line, state, client, uploadId)
     }
 
+    // Flush the trailing batch to the database.
     const trailing = await this.flushBatch(client, uploadId, state.batch)
     return state.lineCount + trailing
   }

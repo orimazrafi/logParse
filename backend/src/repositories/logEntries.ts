@@ -26,7 +26,9 @@ function appendInsertRow(
   rowPlaceholders: string[],
   params: unknown[],
 ): void {
+  // Append the row to the placeholders and parameters.
   const start = params.length + 1
+  // Append the row to the placeholders and parameters.
   rowPlaceholders.push(
     `($${start}, $${start + 1}, $${start + 2}, $${start + 3})`,
   )
@@ -66,12 +68,16 @@ function buildPaginatedEntriesQuery(
   offset: number,
   search?: string,
 ): EntriesSqlQuery {
+  // Build the query.
   const params: unknown[] = [uploadId]
   const messageSearchSql = messageFilterClause(search, params)
+  // Add the limit and offset placeholders.
   const limitPlaceholder = params.length + 1
+  // Add the offset placeholder.
   const offsetPlaceholder = params.length + 2
   params.push(limit, offset)
 
+  // Build the query.
   const sql = `SELECT id, time, level, message
      FROM log_entries
      WHERE upload_id = $1${messageSearchSql}
@@ -94,10 +100,12 @@ export class LogEntriesRepository {
     const rowPlaceholders: string[] = []
     const params: unknown[] = []
 
+    // Append the rows to the placeholders and parameters.
     for (const row of batch) {
       appendInsertRow(uploadId, row, rowPlaceholders, params)
     }
 
+    // Insert the batch into the database.
     await client.query(
       `INSERT INTO log_entries (upload_id, time, level, message) VALUES ${rowPlaceholders.join(', ')}`,
       params,

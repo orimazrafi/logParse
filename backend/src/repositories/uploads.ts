@@ -56,7 +56,9 @@ function mapUploadRecord(row: UploadRow): UploadRecord {
 export class UploadsRepository {
   constructor(private readonly pool: Pool) {}
 
+  // Create a new upload record.
   async create(input: CreateUploadInput): Promise<void> {
+    // Insert the upload record into the database.
     await this.pool.query(
       `INSERT INTO uploads (
          id, original_name, stored_name, storage_path, byte_size, content_hash, status

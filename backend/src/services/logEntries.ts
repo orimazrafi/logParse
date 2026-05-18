@@ -31,6 +31,7 @@ export type LogEntriesServiceDeps = {
 export class LogEntriesService {
   constructor(private readonly deps: LogEntriesServiceDeps) {}
 
+  // Parses the query parameters and returns a LogEntriesQuery object.
   parseQuery(query: Record<string, unknown>): LogEntriesQuery {
     const limit = Math.min(
       MAX_LIMIT,
@@ -43,6 +44,7 @@ export class LogEntriesService {
     return search ? { limit, offset, search } : { limit, offset }
   }
 
+  // Returns a 400 error if the upload ID is invalid.
   invalidUploadIdResponse(uploadId: string): ApiErrorBody | null {
     if (isValidUploadId(uploadId)) return null
     return { status: 400, error: 'Invalid upload id' }

@@ -5,6 +5,7 @@ import type { ParsedLogLine } from '../types/parsedLogLine.js'
 
 export type { ParsedLogLine }
 
+// Regular expression to match the log line format.
 const LOG_LINE_PATTERN =
   /^(?<timestamp>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) \[(?<level>\w+)\] (?<message>.*)$/
 
