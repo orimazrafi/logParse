@@ -1,10 +1,11 @@
-import { type ChangeEvent } from 'react'
+import { memo, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   useDebouncedSearchParam,
   useFullscreenParam,
 } from '../../hooks/useDebouncedSearchParam.ts'
 import { useLogEntriesMeta } from '../../hooks/useLogEntriesMeta.ts'
+import { useSearchQueryParam } from '../../hooks/useSearchQueryParam.ts'
 import styles from './LogEntriesTable.module.css'
 
 function ToolbarHeader({
@@ -71,11 +72,43 @@ function MessageSearch({
   )
 }
 
-/** Toolbar isolated from the table so search keystrokes do not re-render rows. */
-export function LogEntriesToolbar() {
-  const { searchInput, setSearchInput, searchQuery } = useDebouncedSearchParam()
-  const { fullscreen, setFullscreen } = useFullscreenParam()
+/** Home link — no query subscription; stays mounted while stats update on scroll. */
+const UploadHomeLink = memo(function UploadHomeLink() {
+  return (
+    <Link to="/" className={styles.back}>
+      Upload
+    </Link>
+  )
+})
+
+/**
+ * Title + loaded/total counts. Subscribes to the entries query, so this
+ * re-renders when more pages load; siblings (search, link) do not.
+ */
+const LogEntriesToolbarStats = memo(function LogEntriesToolbarStats({
+  searchQuery,
+}: {
+  searchQuery: string
+}) {
   const { loadedCount, total, originalName } = useLogEntriesMeta(searchQuery)
+
+  return (
+    <ToolbarHeader
+      originalName={originalName}
+      total={total}
+      loadedCount={loadedCount}
+      searchQuery={searchQuery}
+    />
+  )
+})
+
+/**
+ * Search, fullscreen, and upload link. Does not use the entries query, so
+ * infinite scroll / fetch does not re-render the Link.
+ */
+const LogEntriesToolbarControls = memo(function LogEntriesToolbarControls() {
+  const { searchInput, setSearchInput } = useDebouncedSearchParam()
+  const { fullscreen, setFullscreen } = useFullscreenParam()
 
   function handleSearchClear() {
     setSearchInput('')
@@ -86,32 +119,32 @@ export function LogEntriesToolbar() {
   }
 
   return (
-    <div className={styles.toolbar}>
-      <ToolbarHeader
-        originalName={originalName}
-        total={total}
-        loadedCount={loadedCount}
-        searchQuery={searchQuery}
+    <div className={styles.actions}>
+      <MessageSearch
+        value={searchInput}
+        onChange={setSearchInput}
+        onClear={handleSearchClear}
       />
-      <div className={styles.actions}>
-        <MessageSearch
-          value={searchInput}
-          onChange={setSearchInput}
-          onClear={handleSearchClear}
-        />
-        <button
-          type="button"
-          className={styles.fullscreenBtn}
-          onClick={handleFullscreenToggle}
-        >
-          {fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-        </button>
-        {!fullscreen && (
-          <Link to="/" className={styles.back}>
-            Upload
-          </Link>
-        )}
-      </div>
+      <button
+        type="button"
+        className={styles.fullscreenBtn}
+        onClick={handleFullscreenToggle}
+      >
+        {fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+      </button>
+      {!fullscreen && <UploadHomeLink />}
+    </div>
+  )
+})
+
+/** Toolbar shell: stats and controls are siblings so fetch only updates stats. */
+export function LogEntriesToolbar() {
+  const searchQuery = useSearchQueryParam()
+
+  return (
+    <div className={styles.toolbar}>
+      <LogEntriesToolbarStats searchQuery={searchQuery} />
+      <LogEntriesToolbarControls />
     </div>
   )
 }

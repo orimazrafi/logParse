@@ -13,7 +13,6 @@ import {
 } from '../ui/VirtualizedTable/index.tsx'
 import styles from './LogEntriesTable.module.css'
 
-
 const GRID_TEMPLATE_COLUMNS = '180px 100px 1fr'
 
 const LOG_ENTRY_TABLE_COLUMNS: VirtualizedTableColumn[] = [
@@ -28,7 +27,6 @@ const LEVEL_CLASS: Record<string, string> = {
   error: styles.levelError,
   debug: styles.levelDebug,
 }
-
 
 function getLogEntryKey(entry: DisplayLogEntry): number {
   return entry.id
@@ -146,7 +144,7 @@ export function LogEntriesBody() {
         gridTemplateColumns={GRID_TEMPLATE_COLUMNS}
         rowEstimatePx={DEFAULT_ROW_ESTIMATE}
         fillHeight={fullscreen}
-        hasMore={hasNextPage}
+        hasMore={hasNextPage ?? false}
         isLoadingMore={isFetchingNextPage}
         onLoadMore={handleLoadMore}
       />

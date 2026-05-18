@@ -1,7 +1,7 @@
 /**
  * Generic virtualized grid table with optional infinite scroll (sentinel + observer).
  */
-import { useMemo, type CSSProperties, type ReactNode } from 'react'
+import { memo, useMemo, type CSSProperties, type ReactNode } from 'react'
 import { VirtualizedTableBody } from './VirtualizedTableBody.tsx'
 import styles from './VirtualizedTable.module.css'
 
@@ -67,7 +67,7 @@ function VirtualizedTableHeader({
 }
 
 /** Generic virtualized table: items + renderRow; no domain-specific cell logic. */
-export function VirtualizedTable<T>({
+function VirtualizedTableInner<T>({
   items,
   getItemKey,
   renderRow,
@@ -88,11 +88,19 @@ export function VirtualizedTable<T>({
     [gridTemplateColumns],
   )
 
+  const tableStyle = useMemo((): CSSProperties | undefined => {
+    if (fillHeight) return gridStyle
+    return {
+      ...gridStyle,
+      '--vtable-scroll-height': `${height}px`,
+    } as CSSProperties
+  }, [fillHeight, gridStyle, height])
+
   return (
     <div
       className={tableClassName(fillHeight, className)}
       role="table"
-      style={gridStyle}
+      style={tableStyle}
     >
       <VirtualizedTableHeader columns={columns} gridStyle={gridStyle} />
       <VirtualizedTableBody
@@ -100,7 +108,6 @@ export function VirtualizedTable<T>({
         getItemKey={getItemKey}
         renderRow={renderRow}
         gridStyle={gridStyle}
-        height={height}
         fillHeight={fillHeight}
         rowEstimatePx={rowEstimatePx}
         overscan={overscan}
@@ -112,3 +119,7 @@ export function VirtualizedTable<T>({
     </div>
   )
 }
+
+export const VirtualizedTable = memo(
+  VirtualizedTableInner,
+) as typeof VirtualizedTableInner

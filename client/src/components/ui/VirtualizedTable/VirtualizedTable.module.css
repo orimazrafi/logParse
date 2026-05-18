@@ -31,6 +31,11 @@
   overflow: auto;
 }
 
+/* Fixed viewport height when not fillHeight; --vtable-scroll-height set on .table */
+.scrollFixed {
+  height: var(--vtable-scroll-height, 520px);
+}
+
 .scrollFill {
   flex: 1;
   min-height: 200px;

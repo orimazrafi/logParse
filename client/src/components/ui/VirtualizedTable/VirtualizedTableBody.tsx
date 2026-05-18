@@ -1,5 +1,4 @@
 /** Scrollport + @tanstack/react-virtual rows + load-more sentinel. */
-import type { VirtualItem } from '@tanstack/react-virtual'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import {
   memo,
@@ -17,7 +16,6 @@ type BodyProps<T> = {
   getItemKey: (item: T) => string | number
   renderRow: (item: T) => ReactNode
   gridStyle: CSSProperties
-  height: number
   fillHeight: boolean
   rowEstimatePx: number
   overscan: number
@@ -30,23 +28,24 @@ type BodyProps<T> = {
 function scrollClassName(fillHeight: boolean): string {
   return fillHeight
     ? `${styles.scroll} ${styles.scrollFill}`
-    : styles.scroll
+    : `${styles.scroll} ${styles.scrollFixed}`
 }
 
-const VirtualizedTableRow = memo(function VirtualizedTableRow({
-  virtualRow,
+const VirtualizedTableRow = memo(function VirtualizedTableRow<T>({
+  item,
+  renderRow,
+  rowStart,
   gridStyle,
   rowHeightPx,
-  children,
 }: {
-  virtualRow: VirtualItem
+  item: T
+  renderRow: (item: T) => ReactNode
+  rowStart: number
   gridStyle: CSSProperties
   rowHeightPx: number
-  children: ReactNode
 }) {
   return (
     <div
-      data-index={virtualRow.index}
       className={styles.row}
       role="row"
       style={{
@@ -54,13 +53,19 @@ const VirtualizedTableRow = memo(function VirtualizedTableRow({
         height: rowHeightPx,
         minHeight: rowHeightPx,
         maxHeight: rowHeightPx,
-        transform: `translateY(${virtualRow.start}px)`,
+        transform: `translateY(${rowStart}px)`,
       }}
     >
-      {children}
+      {renderRow(item)}
     </div>
   )
-})
+}) as <T>(props: {
+  item: T
+  renderRow: (item: T) => ReactNode
+  rowStart: number
+  gridStyle: CSSProperties
+  rowHeightPx: number
+}) => React.ReactElement
 
 function LoadMoreSentinel({
   sentinelRef,
@@ -79,12 +84,11 @@ function LoadMoreSentinel({
   )
 }
 
-export function VirtualizedTableBody<T>({
+function VirtualizedTableBodyInner<T>({
   items,
   getItemKey,
   renderRow,
   gridStyle,
-  height,
   fillHeight,
   rowEstimatePx,
   overscan,
@@ -98,21 +102,24 @@ export function VirtualizedTableBody<T>({
 
   const getScrollElement = useCallback(() => scrollRef.current, [])
 
-  // Fixed row height via estimateSize only — no measureElement (avoids layout thrash).
   const estimateSize = useCallback(
     () => rowEstimatePx,
     [rowEstimatePx],
   )
 
-  // Fixed row height via estimateSize only — no measureElement (avoids layout thrash).
+  const resolveItemKey = useCallback(
+    (index: number) => getItemKey(items[index]),
+    [getItemKey, items],
+  )
+
   const rowVirtualizer = useVirtualizer({
     count: items.length,
     getScrollElement,
     estimateSize,
     overscan,
+    getItemKey: resolveItemKey,
   })
 
-  // Observes a sentinel inside a scroll root; calls onLoadMore when it enters view.
   useIntersectionLoadMore({
     rootRef: scrollRef,
     targetRef: sentinelRef,
@@ -130,25 +137,22 @@ export function VirtualizedTableBody<T>({
     <div
       ref={scrollRef}
       className={scrollClassName(fillHeight)}
-      style={fillHeight ? undefined : { height }}
     >
       <div
         className={styles.scrollInner}
         style={{ height: totalHeight }}
       >
-        {virtualRows.map((virtualRow) => {
-          const item = items[virtualRow.index]
-          return (
+        {virtualRows.map((virtualRow) => (
             <VirtualizedTableRow
-              key={getItemKey(item)}
-              virtualRow={virtualRow}
+              key={resolveItemKey(virtualRow.index)}
+              item={items[virtualRow.index]}
+              renderRow={renderRow}
+              rowStart={virtualRow.start}
               gridStyle={gridStyle}
               rowHeightPx={rowEstimatePx}
-            >
-              {renderRow(item)}
-            </VirtualizedTableRow>
+            />
           )
-        })}
+        )}
         <LoadMoreSentinel
           sentinelRef={sentinelRef}
           totalHeight={totalHeight}
@@ -157,3 +161,7 @@ export function VirtualizedTableBody<T>({
     </div>
   )
 }
+
+export const VirtualizedTableBody = memo(
+  VirtualizedTableBodyInner,
+) as typeof VirtualizedTableBodyInner
