@@ -6,11 +6,7 @@ import { LogEntriesBody } from './LogEntriesBody.tsx'
 import { LogEntriesToolbar } from './LogEntriesToolbar.tsx'
 import styles from './LogEntriesTable.module.css'
 
-type Props = {
-  uploadId: string
-}
-
-export function LogEntriesTable({ uploadId }: Props) {
+export function LogEntriesTable() {
   const { fullscreen } = useFullscreenParam()
   const rootClassName = fullscreen
     ? `${styles.root} ${styles.fullscreen}`
@@ -18,8 +14,8 @@ export function LogEntriesTable({ uploadId }: Props) {
 
   return (
     <section className={rootClassName}>
-      <LogEntriesToolbar uploadId={uploadId} />
-      <LogEntriesBody uploadId={uploadId} />
+      <LogEntriesToolbar />
+      <LogEntriesBody />
     </section>
   )
 }

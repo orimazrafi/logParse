@@ -1,13 +1,18 @@
 /** Scrollport + @tanstack/react-virtual rows + load-more sentinel. */
+import type { VirtualItem } from '@tanstack/react-virtual'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import type { CSSProperties, ReactNode } from 'react'
-import { useCallback, useRef } from 'react'
+import {
+  memo,
+  useCallback,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+} from 'react'
 import { useIntersectionLoadMore } from '../../../hooks/useIntersectionLoadMore.ts'
 import styles from './VirtualizedTable.module.css'
-import { VirtualizedTableRow } from './VirtualizedTableRow.tsx'
-import { VirtualizedTableSentinel } from './VirtualizedTableSentinel.tsx'
 
-type Props<T> = {
+type BodyProps<T> = {
   items: T[]
   getItemKey: (item: T) => string | number
   renderRow: (item: T) => ReactNode
@@ -28,6 +33,50 @@ function scrollClassName(fillHeight: boolean): string {
     : styles.scroll
 }
 
+const VirtualizedTableRow = memo(function VirtualizedTableRow({
+  virtualRow,
+  gridStyle,
+  measureRef,
+  children,
+}: {
+  virtualRow: VirtualItem
+  gridStyle: CSSProperties
+  measureRef: (element: Element | null) => void
+  children: ReactNode
+}) {
+  return (
+    <div
+      data-index={virtualRow.index}
+      ref={measureRef}
+      className={styles.row}
+      role="row"
+      style={{
+        ...gridStyle,
+        transform: `translateY(${virtualRow.start}px)`,
+      }}
+    >
+      {children}
+    </div>
+  )
+})
+
+function LoadMoreSentinel({
+  sentinelRef,
+  totalHeight,
+}: {
+  sentinelRef: Ref<HTMLDivElement>
+  totalHeight: number
+}) {
+  return (
+    <div
+      ref={sentinelRef}
+      className={styles.sentinel}
+      style={{ transform: `translateY(${totalHeight}px)` }}
+      aria-hidden
+    />
+  )
+}
+
 export function VirtualizedTableBody<T>({
   items,
   getItemKey,
@@ -41,7 +90,7 @@ export function VirtualizedTableBody<T>({
   isLoadingMore,
   onLoadMore,
   loadMoreRootMargin,
-}: Props<T>) {
+}: BodyProps<T>) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
 
@@ -96,7 +145,7 @@ export function VirtualizedTableBody<T>({
             </VirtualizedTableRow>
           )
         })}
-        <VirtualizedTableSentinel
+        <LoadMoreSentinel
           sentinelRef={sentinelRef}
           totalHeight={totalHeight}
         />

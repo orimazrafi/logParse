@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { LogEntry } from '../api/types.ts'
 import { useLogEntriesInfiniteQuery } from '../lib/query.ts'
+import { useUploadId } from './useUploadId.ts'
 
 export type DisplayLogEntry = LogEntry & {
   timeFormatted: string
@@ -14,7 +15,8 @@ function enrichLogEntries(entries: LogEntry[]): DisplayLogEntry[] {
 }
 
 /** Shared log entries query + flattened, display-ready rows for the log table view. */
-export function useLogEntriesView(uploadId: string, searchQuery: string) {
+export function useLogEntriesView(searchQuery: string) {
+  const uploadId = useUploadId()
   const { data, isFetchingNextPage, hasNextPage, fetchNextPage } =
     useLogEntriesInfiniteQuery(uploadId, searchQuery)
 

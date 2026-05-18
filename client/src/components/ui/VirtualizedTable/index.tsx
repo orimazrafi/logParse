@@ -1,19 +1,39 @@
 /**
  * Generic virtualized grid table with optional infinite scroll (sentinel + observer).
  */
-import { useMemo } from 'react'
-import {
-  DEFAULT_HEIGHT,
-  DEFAULT_LOAD_MARGIN,
-  DEFAULT_OVERSCAN,
-  DEFAULT_ROW_ESTIMATE,
-} from './constants.ts'
+import { useMemo, type CSSProperties, type ReactNode } from 'react'
 import { VirtualizedTableBody } from './VirtualizedTableBody.tsx'
-import { VirtualizedTableHeader } from './VirtualizedTableHeader.tsx'
-import type { VirtualizedTableProps } from './types.ts'
 import styles from './VirtualizedTable.module.css'
 
-/** Combines base table class with fill-height and optional custom class. */
+export const DEFAULT_HEIGHT = 520
+export const DEFAULT_ROW_ESTIMATE = 48
+export const DEFAULT_OVERSCAN = 8
+export const DEFAULT_LOAD_MARGIN = '240px'
+
+/** Header column for VirtualizedTable (display only; no cell renderers). */
+export type VirtualizedTableColumn = {
+  id: string
+  header: ReactNode
+  className?: string
+}
+
+export type VirtualizedTableProps<T> = {
+  items: T[]
+  getItemKey: (item: T) => string | number
+  renderRow: (item: T) => ReactNode
+  columns: VirtualizedTableColumn[]
+  gridTemplateColumns: string
+  height?: number
+  fillHeight?: boolean
+  rowEstimatePx?: number
+  overscan?: number
+  className?: string
+  hasMore?: boolean
+  isLoadingMore?: boolean
+  onLoadMore?: () => void
+  loadMoreRootMargin?: string
+}
+
 function tableClassName(
   fillHeight: boolean,
   className?: string,
@@ -22,6 +42,28 @@ function tableClassName(
   if (fillHeight) classes.push(styles.tableFill)
   if (className) classes.push(className)
   return classes.join(' ')
+}
+
+function VirtualizedTableHeader({
+  columns,
+  gridStyle,
+}: {
+  columns: VirtualizedTableColumn[]
+  gridStyle: CSSProperties
+}) {
+  return (
+    <div className={styles.header} role="row" style={gridStyle}>
+      {columns.map((column) => (
+        <div
+          key={column.id}
+          className={column.className}
+          role="columnheader"
+        >
+          {column.header}
+        </div>
+      ))}
+    </div>
+  )
 }
 
 /** Generic virtualized table: items + renderRow; no domain-specific cell logic. */
@@ -70,5 +112,3 @@ export function VirtualizedTable<T>({
     </div>
   )
 }
-
-export type { VirtualizedTableColumn, VirtualizedTableProps } from './types.ts'

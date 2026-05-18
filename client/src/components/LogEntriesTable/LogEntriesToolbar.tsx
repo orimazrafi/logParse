@@ -7,10 +7,6 @@ import {
 import { useLogEntriesView } from '../../hooks/useLogEntriesView.ts'
 import styles from './LogEntriesTable.module.css'
 
-type Props = {
-  uploadId: string
-}
-
 function ToolbarHeader({
   originalName,
   total,
@@ -76,13 +72,10 @@ function MessageSearch({
 }
 
 /** Toolbar isolated from the table so search keystrokes do not re-render rows. */
-export function LogEntriesToolbar({ uploadId }: Props) {
+export function LogEntriesToolbar() {
   const { searchInput, setSearchInput, searchQuery } = useDebouncedSearchParam()
   const { fullscreen, setFullscreen } = useFullscreenParam()
-  const { loadedCount, total, originalName } = useLogEntriesView(
-    uploadId,
-    searchQuery,
-  )
+  const { loadedCount, total, originalName } = useLogEntriesView(searchQuery)
 
   function handleSearchClear() {
     setSearchInput('')

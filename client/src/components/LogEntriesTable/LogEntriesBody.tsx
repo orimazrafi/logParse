@@ -8,7 +8,7 @@ import { useSearchQueryParam } from '../../hooks/useSearchQueryParam.ts'
 import {
   VirtualizedTable,
   type VirtualizedTableColumn,
-} from '../ui/VirtualizedTable/VirtualizedTable.tsx'
+} from '../ui/VirtualizedTable/index.tsx'
 import styles from './LogEntriesTable.module.css'
 
 const GRID_TEMPLATE_COLUMNS = '180px 100px 1fr'
@@ -24,10 +24,6 @@ const LEVEL_CLASS: Record<string, string> = {
   warning: styles.levelWarning,
   error: styles.levelError,
   debug: styles.levelDebug,
-}
-
-type Props = {
-  uploadId: string
 }
 
 function getLogEntryKey(entry: DisplayLogEntry): number {
@@ -60,7 +56,7 @@ const LogEntryRow = memo(function LogEntryRow({
 })
 
 /** Virtualized log rows; reads search from URL only (not debounced input). */
-export function LogEntriesBody({ uploadId }: Props) {
+export function LogEntriesBody() {
   const searchQuery = useSearchQueryParam()
   const { fullscreen } = useFullscreenParam()
   const {
@@ -68,7 +64,7 @@ export function LogEntriesBody({ uploadId }: Props) {
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
-  } = useLogEntriesView(uploadId, searchQuery)
+  } = useLogEntriesView(searchQuery)
 
   const renderRow = useCallback(
     (entry: DisplayLogEntry) => <LogEntryRow entry={entry} />,
