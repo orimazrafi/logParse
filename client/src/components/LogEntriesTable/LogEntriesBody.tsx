@@ -8,9 +8,11 @@ import {
 import { useSearchQueryParam } from '../../hooks/useSearchQueryParam.ts'
 import {
   VirtualizedTable,
+  DEFAULT_ROW_ESTIMATE,
   type VirtualizedTableColumn,
 } from '../ui/VirtualizedTable/index.tsx'
 import styles from './LogEntriesTable.module.css'
+
 
 const GRID_TEMPLATE_COLUMNS = '180px 100px 1fr'
 
@@ -27,10 +29,12 @@ const LEVEL_CLASS: Record<string, string> = {
   debug: styles.levelDebug,
 }
 
+
 function getLogEntryKey(entry: DisplayLogEntry): number {
   return entry.id
 }
 
+// Renders a single log entry row with time, level, and message.
 const LogEntryRow = memo(function LogEntryRow({
   entry,
 }: {
@@ -56,6 +60,7 @@ const LogEntryRow = memo(function LogEntryRow({
   )
 })
 
+// Renders a status message with retry button, used for loading, error, and empty states.
 function LogEntriesStatus({
   message,
   error = false,
@@ -139,6 +144,7 @@ export function LogEntriesBody() {
         renderRow={renderRow}
         columns={LOG_ENTRY_TABLE_COLUMNS}
         gridTemplateColumns={GRID_TEMPLATE_COLUMNS}
+        rowEstimatePx={DEFAULT_ROW_ESTIMATE}
         fillHeight={fullscreen}
         hasMore={hasNextPage}
         isLoadingMore={isFetchingNextPage}

@@ -49,6 +49,8 @@
   box-sizing: border-box;
   font-size: 0.85rem;
   border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  align-items: center;
 }
 
 .row [role='cell'] {

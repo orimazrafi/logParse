@@ -1,4 +1,3 @@
-/** Shared API response shapes (mirrors backend JSON). */
 
 export type UploadResult = {
   id: string

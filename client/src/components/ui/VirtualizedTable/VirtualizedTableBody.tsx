@@ -36,22 +36,24 @@ function scrollClassName(fillHeight: boolean): string {
 const VirtualizedTableRow = memo(function VirtualizedTableRow({
   virtualRow,
   gridStyle,
-  measureRef,
+  rowHeightPx,
   children,
 }: {
   virtualRow: VirtualItem
   gridStyle: CSSProperties
-  measureRef: (element: Element | null) => void
+  rowHeightPx: number
   children: ReactNode
 }) {
   return (
     <div
       data-index={virtualRow.index}
-      ref={measureRef}
       className={styles.row}
       role="row"
       style={{
         ...gridStyle,
+        height: rowHeightPx,
+        minHeight: rowHeightPx,
+        maxHeight: rowHeightPx,
         transform: `translateY(${virtualRow.start}px)`,
       }}
     >
@@ -101,6 +103,7 @@ export function VirtualizedTableBody<T>({
     [rowEstimatePx],
   )
 
+  // Fixed row height via estimateSize only — no measureElement (avoids layout thrash).
   const rowVirtualizer = useVirtualizer({
     count: items.length,
     getScrollElement,
@@ -120,7 +123,6 @@ export function VirtualizedTableBody<T>({
 
   const virtualRows = rowVirtualizer.getVirtualItems()
   const totalHeight = rowVirtualizer.getTotalSize()
-  const measureRef = rowVirtualizer.measureElement
 
   return (
     <div
@@ -139,7 +141,7 @@ export function VirtualizedTableBody<T>({
               key={getItemKey(item)}
               virtualRow={virtualRow}
               gridStyle={gridStyle}
-              measureRef={measureRef}
+              rowHeightPx={rowEstimatePx}
             >
               {renderRow(item)}
             </VirtualizedTableRow>

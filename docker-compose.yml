@@ -9,6 +9,34 @@ services:
       - '5433:5432'
     volumes:
       - logparse_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U logparse -d logparse']
+      interval: 2s
+      timeout: 5s
+      retries: 10
+
+  # Run: docker compose --profile test run --rm test
+  # Or:  npm run test:docker
+  test:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    profiles: [test]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://logparse:logparse@postgres:5432/logparse
+      CI: 'true'
+    volumes:
+      - .:/app
+      - test_node_modules:/app/node_modules
+      - test_client_modules:/app/client/node_modules
+      - test_backend_modules:/app/backend/node_modules
+    command: >
+      sh -c "npm ci && npm run test"
 
 volumes:
   logparse_pg:
+  test_node_modules:
+  test_client_modules:
+  test_backend_modules:

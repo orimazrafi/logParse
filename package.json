@@ -12,6 +12,8 @@
     "dev:backend": "npm run dev -w backend",
     "build": "npm run build -w backend && npm run build -w client",
     "lint": "npm run lint -w client",
+    "test": "npm run test -w backend && npm run test -w client",
+    "test:docker": "docker compose --profile test run --rm test",
     "start": "npm run start -w backend",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down"

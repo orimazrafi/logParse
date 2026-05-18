@@ -1,4 +1,3 @@
-/** Thrown when fetch returns non-OK; carries server message and status. */
 export class ApiError extends Error {
   status: number
 
@@ -10,12 +9,10 @@ export class ApiError extends Error {
   }
 }
 
-/** Parses response body as JSON (caller supplies expected type). */
 export async function parseJson<T>(res: Response): Promise<T> {
   return res.json() as Promise<T>
 }
 
-/** Throws ApiError when HTTP status is not ok; otherwise returns parsed data. */
 export async function ensureOk<T extends { error?: string }>(
   res: Response,
   data: T,

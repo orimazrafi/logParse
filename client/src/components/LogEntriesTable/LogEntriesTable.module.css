@@ -162,8 +162,9 @@
 }
 
 .colMessage {
-  word-break: break-word;
-  white-space: pre-wrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .levelBadge {
