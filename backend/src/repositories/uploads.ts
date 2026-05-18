@@ -1,6 +1,8 @@
 /** SQL access for uploads metadata and lifecycle (processing → done | failed). */
 import type { Pool } from 'pg'
 
+export type UploadStatus = 'processing' | 'done' | 'failed'
+
 export type CreateUploadInput = {
   id: string
   originalName: string
@@ -13,8 +15,9 @@ export type CreateUploadInput = {
 export type UploadRecord = {
   id: string
   originalName: string
-  status: string
+  status: UploadStatus
   lineCount: number | null
+  errorMessage: string | null
 }
 
 export type DoneUploadByHash = {
@@ -32,14 +35,21 @@ type UploadRow = {
   byte_size: string
   status: string
   line_count: number | null
+  error_message: string | null
+}
+
+function toUploadStatus(status: string): UploadStatus {
+  if (status === 'done' || status === 'failed') return status
+  return 'processing'
 }
 
 function mapUploadRecord(row: UploadRow): UploadRecord {
   return {
     id: row.id,
     originalName: row.original_name,
-    status: row.status,
+    status: toUploadStatus(row.status),
     lineCount: row.line_count,
+    errorMessage: row.error_message,
   }
 }
 
@@ -73,7 +83,7 @@ export class UploadsRepository {
 
   async findById(uploadId: string): Promise<UploadRecord | null> {
     const result = await this.pool.query<UploadRow>(
-      `SELECT id, original_name, stored_name, byte_size, status, line_count
+      `SELECT id, original_name, stored_name, byte_size, status, line_count, error_message
        FROM uploads WHERE id = $1`,
       [uploadId],
     )
@@ -88,7 +98,7 @@ export class UploadsRepository {
     contentHash: string,
   ): Promise<DoneUploadByHash | null> {
     const result = await this.pool.query<UploadRow>(
-      `SELECT id, original_name, stored_name, byte_size, status, line_count
+      `SELECT id, original_name, stored_name, byte_size, status, line_count, error_message
        FROM uploads
        WHERE content_hash = $1 AND status = 'done'
        ORDER BY completed_at DESC
@@ -106,6 +116,23 @@ export class UploadsRepository {
       byteSize: Number(row.byte_size),
       lineCount: row.line_count,
     }
+  }
+
+  async findProcessingByContentHash(
+    contentHash: string,
+  ): Promise<UploadRecord | null> {
+    const result = await this.pool.query<UploadRow>(
+      `SELECT id, original_name, stored_name, byte_size, status, line_count, error_message
+       FROM uploads
+       WHERE content_hash = $1 AND status = 'processing'
+       LIMIT 1`,
+      [contentHash],
+    )
+
+    const row = result.rows[0]
+    if (!row) return null
+
+    return mapUploadRecord(row)
   }
 
   async fail(uploadId: string, errorMessage: string): Promise<void> {

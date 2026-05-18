@@ -4,6 +4,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
+import { ApiError } from '../../api/http.ts'
 import { fetchLogEntriesPage, uploadLogFile } from '../../api/uploads.ts'
 import type { LogEntriesPage, UploadResult } from '../../api/types.ts'
 import { uploadKeys } from './keys.ts'
@@ -52,5 +53,12 @@ export function useLogEntriesInfiniteQuery(uploadId: string, search?: string) {
     queryFn: fetchEntriesPage,
     initialPageParam: 0,
     getNextPageParam: getNextEntriesPageParam,
+    retry(failureCount, error) {
+      if (error instanceof ApiError && error.status === 409) {
+        return failureCount < 10
+      }
+      return failureCount < 1
+    },
+    retryDelay: 1000,
   })
 }

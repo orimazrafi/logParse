@@ -12,20 +12,23 @@ export function createLogEntriesRouter(
 
   router.get('/:uploadId/entries', async (req, res, next) => {
     try {
-      const upload = await logEntriesService.getUpload(req.params.uploadId)
-      const notFound = logEntriesService.uploadNotFoundResponse(upload)
+      const { uploadId } = req.params
 
-      if (notFound) {
-        res.status(notFound.status).json({ error: notFound.error })
+      const invalidId = logEntriesService.invalidUploadIdResponse(uploadId)
+      if (invalidId) {
+        res.status(invalidId.status).json({ error: invalidId.error })
+        return
+      }
+
+      const upload = await logEntriesService.getUpload(uploadId)
+      const blocked = logEntriesService.uploadReadinessResponse(upload)
+      if (blocked) {
+        res.status(blocked.status).json({ error: blocked.error })
         return
       }
 
       const query = logEntriesService.parseQuery(req.query)
-      const body = await logEntriesService.buildPage(
-        req.params.uploadId,
-        upload!,
-        query,
-      )
+      const body = await logEntriesService.buildPage(uploadId, upload!, query)
 
       res.json(body)
     } catch (err) {

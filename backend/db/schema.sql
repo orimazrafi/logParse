@@ -28,3 +28,7 @@ ALTER TABLE uploads ADD COLUMN IF NOT EXISTS content_hash TEXT;
 
 CREATE INDEX IF NOT EXISTS uploads_content_hash_idx ON uploads (content_hash)
   WHERE content_hash IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS uploads_content_hash_active_uidx
+  ON uploads (content_hash)
+  WHERE status IN ('processing', 'done') AND content_hash IS NOT NULL;

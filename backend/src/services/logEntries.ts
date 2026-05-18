@@ -1,6 +1,7 @@
 /**
  * Business logic for log entry retrieval — pagination, search, response assembly.
  */
+import { isValidUploadId } from '../lib/uploadId.js'
 import type { LogEntriesRepository } from '../repositories/logEntries.js'
 import type {
   UploadRecord,
@@ -17,8 +18,8 @@ export type LogEntriesQuery = {
   search?: string
 }
 
-export type UploadNotFoundResponse = {
-  status: 404
+export type ApiErrorBody = {
+  status: 400 | 404 | 409 | 422
   error: string
 }
 
@@ -42,11 +43,30 @@ export class LogEntriesService {
     return search ? { limit, offset, search } : { limit, offset }
   }
 
-  uploadNotFoundResponse(
+  invalidUploadIdResponse(uploadId: string): ApiErrorBody | null {
+    if (isValidUploadId(uploadId)) return null
+    return { status: 400, error: 'Invalid upload id' }
+  }
+
+  uploadReadinessResponse(
     upload: UploadRecord | null,
-  ): UploadNotFoundResponse | null {
+  ): ApiErrorBody | null {
     if (!upload) {
       return { status: 404, error: 'Upload not found' }
+    }
+
+    if (upload.status === 'processing') {
+      return {
+        status: 409,
+        error: 'Log file is still being processed. Try again shortly.',
+      }
+    }
+
+    if (upload.status === 'failed') {
+      return {
+        status: 422,
+        error: upload.errorMessage ?? 'Log file processing failed',
+      }
     }
 
     return null

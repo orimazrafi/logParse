@@ -1,5 +1,6 @@
 /** SQL access for log_entries: batch insert, paginated fetch, message search. */
 import type { Pool, PoolClient, QueryResultRow } from 'pg'
+import { escapeIlikePattern, normalizeSearch } from '../lib/search.js'
 import type { ParsedLogLine } from '../types/parsedLogLine.js'
 import type { LogEntryDto } from '../types/logEntry.js'
 
@@ -32,22 +33,14 @@ function appendInsertRow(
   params.push(uploadId, row.time, row.level, row.message)
 }
 
-const MAX_SEARCH_LENGTH = 200
-
-function normalizeSearch(search: string | undefined): string | undefined {
-  const trimmed = search?.trim()
-  if (!trimmed) return undefined
-  return trimmed.slice(0, MAX_SEARCH_LENGTH)
-}
-
 function messageFilterClause(
   search: string | undefined,
   params: unknown[],
 ): string {
   const term = normalizeSearch(search)
   if (!term) return ''
-  params.push(`%${term}%`)
-  return ` AND message ILIKE $${params.length}`
+  params.push(`%${escapeIlikePattern(term)}%`)
+  return ` AND message ILIKE $${params.length} ESCAPE '\\'`
 }
 
 type EntriesSqlQuery = {

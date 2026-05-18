@@ -1,6 +1,8 @@
 /**
  * POST /api/uploads — validate file, SHA-256 dedupe, ingest new files.
  */
+import { HttpError } from '../errors/httpError.js'
+import { isUniqueViolation } from '../lib/pgErrors.js'
 import type { UploadsRepository, DoneUploadByHash } from '../repositories/uploads.js'
 import type { UploadResponse } from '../types/upload.js'
 import type { IngestService } from './ingest.js'
@@ -28,20 +30,51 @@ export class UploadService {
   async processLogUpload(file: Express.Multer.File): Promise<UploadResult> {
     const fileName = this.deps.getFilename(file)
     const contentHash = await this.deps.hashFile(file.path)
-    const existing = await this.deps.uploads.findDoneByContentHash(contentHash)
 
+    const existing = await this.deps.uploads.findDoneByContentHash(contentHash)
     if (existing) {
       await this.deps.deleteUploadedFile(file.path)
       return { status: 200, body: this.toReusedResponse(existing, file) }
     }
 
-    const body = await this.ingestNewUpload(fileName, file, contentHash)
-    return { status: 201, body }
+    try {
+      const body = await this.ingestNewUpload(fileName, file, contentHash)
+      return { status: 201, body }
+    } catch (err) {
+      if (!isUniqueViolation(err)) throw err
+      return this.handleContentHashConflict(contentHash, file)
+    }
   }
 
   async markUploadFailed(fileName: string, err: unknown): Promise<void> {
     const message = err instanceof Error ? err.message : 'Ingest failed'
     await this.deps.uploads.fail(fileName, message).catch(() => {})
+  }
+
+  private async handleContentHashConflict(
+    contentHash: string,
+    file: Express.Multer.File,
+  ): Promise<UploadResult> {
+    await this.deps.deleteUploadedFile(file.path)
+
+    const existing = await this.deps.uploads.findDoneByContentHash(contentHash)
+    if (existing) {
+      return { status: 200, body: this.toReusedResponse(existing, file) }
+    }
+
+    const processing =
+      await this.deps.uploads.findProcessingByContentHash(contentHash)
+    if (processing) {
+      throw new HttpError(
+        409,
+        'This file is already being processed. Try again shortly.',
+      )
+    }
+
+    throw new HttpError(
+      409,
+      'Could not start upload for this file. Try again shortly.',
+    )
   }
 
   private toReusedResponse(
